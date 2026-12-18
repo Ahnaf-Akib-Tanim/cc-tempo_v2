@@ -36,7 +36,8 @@ else:
 
 work = P(cfg, "work", args.root)
 for m in table["method"].unique():
-    lr = select_pairs(table, adata.var_names, method=m, top_k=pc["lr_top_k"], force=pc.get("force_cytokines"))
+    lr = select_pairs(table, adata.var_names, method=m, top_k=pc["lr_top_k"], force=pc.get("force_cytokines"),
+                      force_endogenous=pc.get("force_endogenous_pairs"))
     with open(os.path.join(work, f"lr_{m}.json"), "w") as f:
         json.dump(lr, f, indent=1)
     print(f"[select] {m}: {len(lr['ligand'])} pairs; top: {list(zip(lr['ligand'], lr['receptor']))[:8]}")

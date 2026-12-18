@@ -1,0 +1,92 @@
+eval:
+  conditions:
+  - e0.0
+  - e0.5
+  - e1.0
+  dt: 0.1
+  end_time: 3.0
+  ko_copies: 200
+  max_particles: 200000
+  n_bg: 1500
+  n_copies: 200
+  neg: B
+  pathint:
+    dims: 10
+    k: 30
+    n_paths: 32
+    n_points: 3000
+    tau: 0.5
+  pos: A
+  start_time: 0.0
+lr_method: null
+model:
+  activation: softplus
+  c_hidden: 64
+  context: lr
+  gate_init: prior
+  grad_through_receptor: true
+  hidden: 128
+  layers: 1
+  mode: meanfield
+  scale_floor: 0.25
+  sig_clip: 3.0
+  sigma: 0.5
+  softmin_tau: 0.1
+name: synthetic
+paths:
+  data_pt: work/synthetic/data_beta1.5.pt
+  results: work/synthetic/results
+  runs: work/synthetic/runs_c_beta1.5
+  work: work/synthetic
+preset: v2_meanfield
+synthetic:
+  betas:
+  - 1.5
+  - 0.0
+  doses:
+  - 0.0
+  - 0.5
+  - 1.0
+  models:
+  - prescient
+  - ctrl_off
+  - v2_local
+  - v2_meanfield
+  - ctrl_shuffled
+  - v2_mf_sparse
+  - v2_mf_uncentered
+  n_cells: 3000
+  seeds:
+  - 0
+  - 1
+  - 2
+  train_conditions:
+  - e0.0
+  - e1.0
+train:
+  batch_frac: 0.5
+  blur: 0.1
+  clip: 0.25
+  condition_cytokines:
+    e0.0: {}
+    e0.5:
+      EXO: 0.5
+    e1.0:
+      EXO: 1.0
+  conditions:
+  - e0.0
+  - e1.0
+  dt: 0.1
+  epochs: 400
+  eval_every: 25
+  gate_l1: 0.001
+  holdout_times: []
+  lr: 0.01
+  max_batch: 1500
+  max_minutes: 660
+  resume: true
+  save_every: 50
+  scaling: 0.7
+  sched_gamma: 0.9
+  sched_step: 100
+  start_time: 0.0

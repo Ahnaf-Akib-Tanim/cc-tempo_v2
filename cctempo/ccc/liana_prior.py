@@ -85,10 +85,15 @@ def run_liana(adata, groupby, time_key=None, methods=("rank_aggregate",), resour
     return pd.concat(out, ignore_index=True)
 
 
-def select_pairs(table, genes_available, method="rank_aggregate", top_k=64, force=None, exclude_self=False):
+def select_pairs(table, genes_available, method="rank_aggregate", top_k=64, force=None, exclude_self=False,
+                 force_endogenous=None):
     """Select LR pairs and build the `lr` spec stored in data.pt.
 
     force: list of cytokine names (keys of CYTOKINE_PAIRS) to add as exogenous channels.
+    force_endogenous: list of "Ligand>Receptor" complexes (e.g. "Shh>Ptch1_Smo") to add as *endogenous*
+      channels even when LIANA's top-K misses them. Needed when the same ligand also has an exogenous
+      channel (neural tube: SAG drives Shh->Smo, while floor-plate Shh must stay endogenous to be
+      knocked out). Pairs already selected are not duplicated.
     """
     avail = set(genes_available)
     df = table[table["method"] == method]
@@ -105,6 +110,19 @@ def select_pairs(table, genes_available, method="rank_aggregate", top_k=64, forc
         prior.append(float(r.score)); fam.append(ligand_family(r.ligand_complex)); exo.append(None)
         if len(lig) >= top_k:
             break
+    for spec in force_endogenous or []:
+        l_c, r_c = spec.split(">")
+        lgs, rgs = l_c.split("_"), r_c.split("_")
+        if not (set(lgs) <= avail and set(rgs) <= avail):
+            print(f"[select_pairs] WARNING endogenous {spec} genes missing from dataset: {set(lgs + rgs) - avail}")
+            continue
+        if any(l == l_c and r == r_c and e is None for l, r, e in zip(lig, rec, exo)):
+            continue
+        lig.append(l_c); rec.append(r_c); lg.append(lgs); rg.append(rgs)
+        prior.append(float(agg.loc[(agg.ligand_complex == l_c) & (agg.receptor_complex == r_c), "score"].max())
+                     if ((agg.ligand_complex == l_c) & (agg.receptor_complex == r_c)).any() else 1.0)
+        fam.append(ligand_family(l_c)); exo.append(None)
+        print(f"[select_pairs] forced endogenous pair {spec} (family {fam[-1]})")
     for name in force or []:
         lgs, rgs = CYTOKINE_PAIRS[name]
         if not (set(lgs) <= avail and set(rgs) <= avail):

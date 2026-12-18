@@ -115,6 +115,24 @@ statistically sound and is what the reviewers asked for ("more evaluation indexe
       **Conclusion: the media effects are learned from knowing the medium; real LR pairs add nothing
       over shuffled or random genes. LR specificity is not supported on any dataset.**
       Neural-tube tier 1 now includes ctrl_shuffled/ctrl_random. **Next version: `STAGE = 'G2'`.**
+- [x] 5.2b `G2+WD` (GPU, 2 h, from Ahnaf's cc-tempo-f1 version; first run from Jonayed's Kaggle account).
+      Neural tube trained (10 runs: v2 3, PRESCIENT 3, ctrl_shuffled 2, ctrl_random 2, 1500 epochs).
+      **Composition L1 (mean over seeds), Day 5 / 6 / 7 / 8:** v2 0.24/0.24/0.29/0.29, ctrl_shuffled
+      0.21/0.26/0.31/0.31, ctrl_random 0.32/0.24/0.31/0.31, PRESCIENT 0.56/0.36/0.27/0.32. W1 on the 30 PCs,
+      same days: v2 9.43/10.57/10.30/10.43, shuffled 9.18/10.00/10.14/10.46, random 9.55/10.27/10.10/10.86,
+      PRESCIENT 11.25/11.47/10.47/11.38. **Reading: coupling beats PRESCIENT clearly at Days 5-6, but the
+      gene controls match v2 everywhere -> LR specificity is not supported on the neural tube either, the
+      same result as Weinreb (3.4) and cytokine (4.5).** KL at Day 8 = 6.9 bits (Day 4 9.0), far from the
+      PNAS 0.3 bits, but on 30 PCs rather than their gene panel.
+      **`endo_hh_ko.csv` was NOT written:** the only Shh pair in LIANA's top-48 is the *forced exogenous*
+      SAG channel (Shh->Smo), so there was no endogenous Hedgehog channel to knock out, and TODO 5.3's
+      first question is still open. Fixed: `prepare.force_endogenous_pairs` (new option in select_pairs)
+      now forces `Shh>Ptch1_Smo` in as an endogenous HH channel. **Next version: `STAGE = 'G2'` again**
+      (it rebuilds data.pt and retrains; the old runs are left in place, so delete work/neural_tube/runs
+      or expect them to be skipped as already finished).
+      WD done: W1 (CytoBridge metric) now in every Weinreb run's metrics. Weinreb Day-4 W1 (mean over
+      seeds): ctrl_shuffled 6.98, ctrl_random 7.01, v2_meanfield 7.05, ctrl_off 7.23, PRESCIENT 7.26,
+      v1 7.27, v2_local 7.95; held-out-Day-4 runs: PRESCIENT 8.50 vs v2 10.24 (v2 interpolates worse).
 - [ ] 5.1 STAGE `G1` first, then send me `work/neural_tube/inspect.txt`. I need to confirm the time and
       cell-type columns (or the marker annotation) before training.
 - [ ] 5.2 STAGE `G2`: LIANA → build → tier1 (5 runs) → evaluate → `--analyze`.

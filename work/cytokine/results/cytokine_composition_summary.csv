@@ -1,0 +1,53 @@
+,,,kl_bits_t4.0,kl_bits_t4.0,kl_bits_t6.0,kl_bits_t6.0,w2_t4.0,w2_t4.0,l1_t4.0,l1_t4.0,w2_t6.0,w2_t6.0,l1_t6.0,l1_t6.0
+,,,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std
+condition,model,held_out_medium,,,,,,,,,,,,
+Epo,ctrl_random,False,10.726,0.48,6.277,0.442,10.789,0.738,0.303,0.092,8.792,0.365,0.124,0.036
+Epo,ctrl_shuffled,False,14.433,0.784,8.771,1.483,10.369,0.787,0.234,0.136,9.29,1.214,0.132,0.038
+Epo,ctrl_shuffled_loco_Gcsf,False,14.981,,10.037,,9.605,,0.21,,8.069,,0.09,
+Epo,prescient,False,13.333,0.504,19.93,0.119,16.267,0.066,1.04,0.042,21.707,0.564,1.479,0.026
+Epo,prescient_loco_Gcsf,False,13.099,,20.354,,15.808,,1.105,,20.115,,1.477,
+Epo,prescient_loco_Mcsf,False,12.177,,16.91,,15.246,,0.947,,20.54,,1.348,
+Epo,v2_meanfield,False,16.907,1.86,11.492,0.573,13.114,0.759,0.558,0.124,10.804,0.416,0.225,0.041
+Epo,v2_meanfield_loco_Epo,True,19.779,,23.107,,18.611,,1.13,,25.727,,1.645,
+Epo,v2_meanfield_loco_Gcsf,False,19.023,,19.969,,14.632,,0.76,,14.364,,0.22,
+Epo,v2_meanfield_loco_Mcsf,False,15.0,,12.747,,12.923,,0.32,,10.534,,0.161,
+G-csf,ctrl_random,False,11.198,0.593,8.517,0.67,10.213,0.701,0.123,0.043,9.557,0.749,0.097,0.028
+G-csf,ctrl_shuffled,False,15.557,0.894,11.177,0.264,10.141,0.568,0.152,0.072,9.829,1.057,0.125,0.056
+G-csf,ctrl_shuffled_loco_Gcsf,True,16.365,,20.926,,18.182,,1.051,,23.506,,1.187,
+G-csf,prescient,False,10.233,0.208,10.819,0.509,15.207,0.138,0.759,0.041,15.197,0.202,0.728,0.024
+G-csf,prescient_loco_Gcsf,True,9.858,,11.338,,17.132,,0.878,,18.491,,0.872,
+G-csf,prescient_loco_Mcsf,False,10.029,,9.873,,15.197,,0.815,,15.171,,0.686,
+G-csf,v2_meanfield,False,15.162,0.522,11.764,0.324,11.141,0.005,0.254,0.015,10.78,0.099,0.223,0.038
+G-csf,v2_meanfield_loco_Epo,False,13.154,,9.045,,10.602,,0.189,,10.199,,0.151,
+G-csf,v2_meanfield_loco_Gcsf,True,16.62,,20.313,,18.033,,1.125,,20.667,,1.25,
+G-csf,v2_meanfield_loco_Mcsf,False,14.26,,11.368,,10.845,,0.143,,11.012,,0.153,
+M-csf,ctrl_random,False,9.627,1.019,5.096,0.963,8.268,0.341,0.132,0.066,8.421,0.416,0.146,0.049
+M-csf,ctrl_shuffled,False,10.128,0.532,6.66,0.681,7.887,0.462,0.096,0.016,7.72,0.419,0.089,0.057
+M-csf,ctrl_shuffled_loco_Gcsf,False,8.599,,5.328,,7.21,,0.125,,7.353,,0.039,
+M-csf,prescient,False,11.005,0.272,14.612,0.811,11.363,0.11,0.357,0.015,16.165,0.192,1.162,0.021
+M-csf,prescient_loco_Gcsf,False,8.999,,14.714,,11.184,,0.408,,15.682,,1.07,
+M-csf,prescient_loco_Mcsf,True,13.928,,18.737,,13.123,,0.442,,19.703,,1.488,
+M-csf,v2_meanfield,False,12.495,0.389,7.493,0.71,8.718,0.168,0.098,0.034,8.081,0.054,0.058,0.02
+M-csf,v2_meanfield_loco_Epo,False,9.467,,5.898,,7.829,,0.121,,7.799,,0.139,
+M-csf,v2_meanfield_loco_Gcsf,False,13.884,,6.224,,9.383,,0.181,,9.575,,0.397,
+M-csf,v2_meanfield_loco_Mcsf,True,23.06,,15.289,,17.38,,0.952,,26.321,,1.743,
+SCF,ctrl_random,False,7.423,0.738,,,7.828,0.856,0.169,0.016,,,,
+SCF,ctrl_shuffled,False,8.103,0.639,,,7.206,0.684,0.112,0.061,,,,
+SCF,ctrl_shuffled_loco_Gcsf,False,8.091,,,,6.504,,0.117,,,,,
+SCF,prescient,False,8.272,0.431,,,11.238,0.063,0.341,0.027,,,,
+SCF,prescient_loco_Gcsf,False,7.316,,,,10.785,,0.284,,,,,
+SCF,prescient_loco_Mcsf,False,9.899,,,,11.436,,0.342,,,,,
+SCF,v2_meanfield,False,8.88,0.865,,,8.521,0.136,0.238,0.001,,,,
+SCF,v2_meanfield_loco_Epo,False,6.083,,,,7.389,,0.134,,,,,
+SCF,v2_meanfield_loco_Gcsf,False,10.96,,,,9.909,,0.27,,,,,
+SCF,v2_meanfield_loco_Mcsf,False,8.444,,,,8.402,,0.197,,,,,
+full cocktail,ctrl_random,False,13.471,0.406,7.226,1.18,9.981,0.478,0.173,0.052,10.648,0.801,0.21,0.031
+full cocktail,ctrl_shuffled,False,15.332,0.927,8.874,0.348,9.855,0.65,0.143,0.037,10.087,0.701,0.136,0.039
+full cocktail,ctrl_shuffled_loco_Gcsf,False,15.976,,8.994,,9.203,,0.088,,9.492,,0.101,
+full cocktail,prescient,False,13.568,0.447,12.358,0.189,11.594,0.143,0.351,0.034,14.733,0.304,0.443,0.01
+full cocktail,prescient_loco_Gcsf,False,13.372,,14.058,,12.434,,0.466,,14.811,,0.449,
+full cocktail,prescient_loco_Mcsf,False,14.222,,12.529,,12.161,,0.428,,15.93,,0.72,
+full cocktail,v2_meanfield,False,16.728,0.252,9.819,0.43,10.847,0.289,0.177,0.05,11.742,0.509,0.33,0.072
+full cocktail,v2_meanfield_loco_Epo,False,14.786,,7.794,,10.02,,0.15,,11.004,,0.285,
+full cocktail,v2_meanfield_loco_Gcsf,False,18.786,,11.411,,11.237,,0.183,,12.037,,0.373,
+full cocktail,v2_meanfield_loco_Mcsf,False,16.467,,9.905,,10.763,,0.174,,11.495,,0.304,

@@ -1,0 +1,133 @@
+{
+  "seed": 2,
+  "best_val": 3.2250149250030518,
+  "model": {
+    "mode": "meanfield",
+    "context": "lr",
+    "K": 6,
+    "params": 3139,
+    "gates": {
+      "LigA->RecA": 0.54339998960495,
+      "LigD0->RecD0": 0.6104000210762024,
+      "LigD1->RecD1": 0.7152000069618225,
+      "LigD2->RecD2": 0.8127999901771545,
+      "LigD3->RecD3": 0.6237999796867371,
+      "LigD4->RecD4": 0.6765999794006348
+    },
+    "doses": {
+      "EXO": 0.6944000124931335
+    }
+  },
+  "config": {
+    "model": {
+      "mode": "meanfield",
+      "hidden": 128,
+      "layers": 1,
+      "activation": "softplus",
+      "c_hidden": 64,
+      "sigma": 0.5,
+      "context": "lr",
+      "gate_init": "prior",
+      "grad_through_receptor": true,
+      "softmin_tau": 0.1,
+      "scale_floor": 0.25,
+      "sig_clip": 3.0,
+      "center_field": false
+    },
+    "train": {
+      "dt": 0.1,
+      "epochs": 400,
+      "lr": 0.01,
+      "batch_frac": 0.5,
+      "max_batch": 1500,
+      "clip": 0.25,
+      "sched_step": 100,
+      "sched_gamma": 0.9,
+      "gate_l1": 0.001,
+      "eval_every": 25,
+      "save_every": 50,
+      "blur": 0.1,
+      "scaling": 0.7,
+      "max_minutes": 660,
+      "resume": true,
+      "holdout_times": [],
+      "start_time": 0.0,
+      "conditions": [
+        "e0.0",
+        "e1.0"
+      ],
+      "condition_cytokines": {
+        "e0.0": {},
+        "e0.5": {
+          "EXO": 0.5
+        },
+        "e1.0": {
+          "EXO": 1.0
+        }
+      }
+    },
+    "eval": {
+      "dt": 0.1,
+      "n_copies": 200,
+      "n_bg": 1500,
+      "max_particles": 200000,
+      "ko_copies": 200,
+      "pathint": {
+        "n_points": 3000,
+        "dims": 10,
+        "n_paths": 32,
+        "k": 30,
+        "tau": 0.5
+      },
+      "start_time": 0.0,
+      "end_time": 3.0,
+      "conditions": [
+        "e0.0",
+        "e0.5",
+        "e1.0"
+      ],
+      "pos": "A",
+      "neg": "B"
+    },
+    "name": "synthetic",
+    "paths": {
+      "work": "work/synthetic",
+      "runs": "work/synthetic/runs_c_beta0.0",
+      "results": "work/synthetic/results",
+      "data_pt": "work/synthetic/data_beta0.0.pt"
+    },
+    "synthetic": {
+      "betas": [
+        1.5,
+        0.0
+      ],
+      "doses": [
+        0.0,
+        0.5,
+        1.0
+      ],
+      "n_cells": 3000,
+      "train_conditions": [
+        "e0.0",
+        "e1.0"
+      ],
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "models": [
+        "prescient",
+        "ctrl_off",
+        "v2_local",
+        "v2_meanfield",
+        "ctrl_shuffled",
+        "v2_mf_sparse",
+        "v2_mf_uncentered"
+      ]
+    },
+    "preset": "v2_mf_uncentered",
+    "lr_method": null
+  },
+  "minutes": 3.3835155367851257
+}

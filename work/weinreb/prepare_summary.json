@@ -1,0 +1,25 @@
+{
+  "n_cells": 130887,
+  "n_genes": 25289,
+  "times": {
+    "6.0": 54140,
+    "4.0": 48498,
+    "2.0": 28249
+  },
+  "types": {
+    "Undifferentiated": 72193,
+    "Neutrophil": 22237,
+    "Monocyte": 19182,
+    "Baso": 10155,
+    "Mast": 2584,
+    "Meg": 2096,
+    "Lymphoid": 857,
+    "Erythroid": 686,
+    "Eos": 555,
+    "Ccr7_DC": 241,
+    "pDC": 101
+  },
+  "n_progenitors": {
+    "None": 1461
+  }
+}

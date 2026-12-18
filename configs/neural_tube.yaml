@@ -24,6 +24,9 @@ prepare:
   lr_top_k: 48
   lr_method: rank_aggregate
   force_cytokines: [SAG]         # SAG 500 nM in the medium from Day 3 (exogenous Smo input)
+  # LIANA's top-48 for this dataset contains no endogenous Shh pair, so the floor-plate Hedgehog
+  # channel must be forced in; without it 11_neural_tube --analyze cannot write endo_hh_ko.csv.
+  force_endogenous_pairs: ['Shh>Ptch1_Smo', 'Shh>Ptch1']
   # PNAS-comparable gene panel (Cislo et al. 2025, RNA test): KL-in-bits is also reported here
   pnas_genes: [Gm32061, Gpm6b, Glra1, Nav2, Sox9, Nkx2-2, Gm38103, Neurog2, Olig2, Nkx2-9, Slc2a1, Slit3, Slit2, Shh, Foxa2, Spon1, Slit1]
 

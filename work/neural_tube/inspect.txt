@@ -1,0 +1,6 @@
+shape (68866, 24967)
+layers ['spliced', 'unspliced', None]
+obs columns ['X_TC_alpha', 'total_TC_alpha', 'unspliced_TC_alpha', 'spliced_TC_alpha', 'p_e', 'p_c_TC', 'sample', 'timepoint', 'rep']
+  p_e: {0.000141952645277: 68866}
+  timepoint: {'D7': 11765, 'D5': 11620, 'D4': 7422, 'D6': 7029, 'D3': 6623, 'D8': 6598, '15h': 4750, '05h': 4695, '10h': 4217, '20h': 4147}
+  rep: {'r4': 17809, 'r2': 17305, 'r3': 16878, 'r1': 16874}
