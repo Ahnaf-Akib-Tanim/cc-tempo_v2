@@ -16,3 +16,6 @@ kaggle/*.zip
 # literature PDFs (large, publisher copyright)
 literature/pdfs/
 literature/txt/
+kaggle/.build/
+kaggle/out/
+kaggle/remote.json
