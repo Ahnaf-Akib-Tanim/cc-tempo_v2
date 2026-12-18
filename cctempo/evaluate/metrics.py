@@ -73,8 +73,12 @@ def energy_distance(x, y, n=3000, seed=0):
 
 
 def distribution_metrics(x_sim, x_obs, seed=0, n=3000):
-    return {"w2": wasserstein(x_sim, x_obs, n, seed), "mmd": mmd_rbf(x_sim, x_obs, n, seed),
-            "energy": energy_distance(x_sim, x_obs, n, seed)}
+    """W1 (Euclidean ground cost, as in CytoBridge, Zhang et al. NeurIPS 2025, App. C.1), W2, MMD, energy.
+
+    Both W1 and W2 use the same subsamples (same seed), so they are directly comparable to each other.
+    """
+    return {"w1": wasserstein(x_sim, x_obs, n, seed, p=1), "w2": wasserstein(x_sim, x_obs, n, seed),
+            "mmd": mmd_rbf(x_sim, x_obs, n, seed), "energy": energy_distance(x_sim, x_obs, n, seed)}
 
 
 def composition_metrics(pred_frac: dict, true_frac: dict):

@@ -12,3 +12,7 @@ cct_outputs.zip
 cct_app_result.csv
 kaggle/cct_outputs*/
 kaggle/*.zip
+
+# literature PDFs (large, publisher copyright)
+literature/pdfs/
+literature/txt/

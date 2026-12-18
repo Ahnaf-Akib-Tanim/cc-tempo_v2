@@ -26,6 +26,9 @@ p = _common.parser(__doc__, "weinreb.yaml")
 p.add_argument("--aggregate-only", action="store_true")
 p.add_argument("--refs", nargs="*", default=["prescient", "ctrl_off", "ctrl_shuffled", "ctrl_random", "v1"])
 p.add_argument("--metric", default="pcc")
+p.add_argument("--redo-dist", action="store_true",
+               help="recompute only the distribution metrics (W1/W2/MMD/energy/composition) of runs that are "
+                    "already evaluated, and merge them into metrics_best.json (keeps fate results)")
 args = p.parse_args()
 cfg = load_config(_common.cfg_path(args.config), args.set)
 runs = sorted(d for d in glob.glob(os.path.join(P(cfg, "runs", args.root), "*")) if os.path.exists(os.path.join(d, "run_summary.json")))
@@ -42,6 +45,12 @@ for r in runs:
         evaluate_run(r, args.root, args.device)
     with open(mpath) as f:
         m = json.load(f)
+    if args.redo_dist and not args.aggregate_only and not any(
+            "w1" in dm for d in m.get("dist", {}).values() for dm in d.values()):
+        print("[eval:dist]", r)
+        m["dist"] = evaluate_run(r, args.root, args.device, do_fate=False, do_pathint=False, save=False)["dist"]
+        with open(mpath, "w") as f:
+            json.dump(m, f, indent=1)
     with open(os.path.join(r, "config_used.yaml")) as f:
         used = yaml.safe_load(f)
     name = os.path.basename(r)

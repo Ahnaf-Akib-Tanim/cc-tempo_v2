@@ -118,8 +118,12 @@ def _eval_sets(data, cfg):
 
 
 def evaluate_run(run_dir, root=".", device="auto", which="best", n_copies=None, do_pathint=True,
-                 do_dist=True, eval_overrides=None):
-    """Evaluate a finished run using the exact config it was trained with (config_used.yaml)."""
+                 do_dist=True, eval_overrides=None, do_fate=True, save=True):
+    """Evaluate a finished run using the exact config it was trained with (config_used.yaml).
+
+    do_fate=False skips Monte-Carlo fate and path integral (only distribution metrics, a few min/run);
+    save=False returns the result without overwriting metrics_*.json / preds_*.npz.
+    """
     cfg = load_config(os.path.join(run_dir, "config_used.yaml"), eval_overrides)
     lr_method = cfg.get("lr_method")
     dev = str(get_device(device))
@@ -137,7 +141,7 @@ def evaluate_run(run_dir, root=".", device="auto", which="best", n_copies=None, 
            "epoch": ck.get("epoch"), "best_val": ck.get("best_val"), "fate": {}, "pathint": {}, "dist": {}}
     preds = {}
     conds = list(ev.get("conditions") or cfg["train"].get("conditions") or [None])
-    for cond, prog, target in _eval_sets(data, cfg):
+    for cond, prog, target in (_eval_sets(data, cfg) if do_fate else []):
         exog = _exog(model, cfg, cond)
         field = prepare_field(model, data, t0, t1, dt, int(ev.get("n_bg", 5000)), exog_fn=exog, seed=0, device=dev)
         x_prog = data["x"][i0][torch.from_numpy(np.asarray(prog))].to(dev)
@@ -207,6 +211,7 @@ def evaluate_run(run_dir, root=".", device="auto", which="best", n_copies=None, 
                 dm["holdout"] = float(t) in [float(h) for h in cfg["train"].get("holdout_times") or []]
                 d[str(t)] = dm
             res["dist"][str(cond)] = d
-    save_json(res, os.path.join(run_dir, f"metrics_{which}.json"))
-    np.savez_compressed(os.path.join(run_dir, f"preds_{which}.npz"), **preds)
+    if save:
+        save_json(res, os.path.join(run_dir, f"metrics_{which}.json"))
+        np.savez_compressed(os.path.join(run_dir, f"preds_{which}.npz"), **preds)
     return res

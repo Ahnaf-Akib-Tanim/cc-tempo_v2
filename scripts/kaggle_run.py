@@ -151,6 +151,10 @@ def stage(st):
     elif st == "EP":   # early (CD34+) progenitors + held-out-clone upper bound, from saved predictions
         if need("work/weinreb/data.pt", WEINREB_HINT):
             run(f"{py} scripts/13_early_progenitors.py --config weinreb.yaml {R}")
+    elif st == "WD":   # add W1 (CytoBridge metric) to already-evaluated Weinreb runs; keeps fate results
+        if need("work/weinreb/data.pt", WEINREB_HINT):
+            run(f"{py} scripts/07_evaluate.py --config weinreb.yaml {R} --redo-dist")
+            run(f"{py} scripts/08_baselines.py --config weinreb.yaml {R} --methods wot cfm")
     elif st == "W2":
         if need("work/weinreb/data.pt", WEINREB_HINT):
             grid("weinreb", "tier2")
@@ -193,10 +197,10 @@ def stage(st):
 
 
 STAGES = [x.strip().upper() for x in args.stage.split("+") if x.strip()]
-bad = [x for x in STAGES if x not in ("A", "B", "C", "D", "E", "EP", "W2", "W3", "F1", "F2", "G1", "G2")]
+bad = [x for x in STAGES if x not in ("A", "B", "C", "D", "E", "EP", "WD", "W2", "W3", "F1", "F2", "G1", "G2")]
 if bad:
-    sys.exit(f"unknown stage(s) {bad}; valid: A B C D E EP W2 W3 F1 F2 G1 G2")
-GPU_STAGES = {"C", "D", "E", "W2", "W3", "F2", "G2"}
+    sys.exit(f"unknown stage(s) {bad}; valid: A B C D E EP WD W2 W3 F1 F2 G1 G2")
+GPU_STAGES = {"C", "D", "E", "WD", "W2", "W3", "F2", "G2"}
 
 
 def pack():

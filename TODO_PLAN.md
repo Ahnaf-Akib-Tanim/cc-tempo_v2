@@ -123,6 +123,13 @@ statistically sound and is what the reviewers asked for ("more evaluation indexe
       - `landscape_by_day.csv`: does the FP basin deepen over time?
       - `kl_bits.csv`: fit quality in bits, comparable in spirit to the PNAS paper's 0.3 bits.
 
+- [ ] 5.4 STAGE `WD` (GPU, attach the version that holds the Weinreb runs; ~3–5 min per run): adds **W1**
+      (Euclidean-cost OT on the 50 PCs, the CytoBridge NeurIPS 2025 metric) to every Weinreb run's
+      `metrics_best.json` without redoing fate evaluation, then re-runs the WOT/OT-CFM baselines. Look at
+      `w1_t4.0` in `results/summary.csv` for the held-out-Day-4 runs. CytoBridge reports 6.847 (DeepRUOT
+      6.868, TIGON 8.40) on its own 50-PC embedding, so compare the *ranking* and the ratio to PRESCIENT,
+      not the raw value (see literature/SOTA_COMPARISON.md). Can run together with G2: `STAGE = 'G2+WD'`.
+
 ## Phase 6: robustness + extras (tier 2/3, as budget allows)
 - [ ] 6.1 STAGE `W2`, Weinreb tier2: CCC-method robustness (CellPhoneDB/CellChat/NATMI/Connectome via LIANA), random-gene
       control, held-out Day-4 interpolation.
