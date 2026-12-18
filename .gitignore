@@ -1,5 +1,5 @@
 raw/
-work/*/runs/
+work/
 work/*/*.h5ad
 work/*/*.pt
 work/*/*.pkl
