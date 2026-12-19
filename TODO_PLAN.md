@@ -209,11 +209,18 @@ statistically sound and is what the reviewers asked for ("more evaluation indexe
       **`v2_mf_nogradR` collapses to 0.3815+-0.0389** - far below every other model including v1
       (0.4558) and ctrl_off (0.4685), Cliff's delta -1.00 against all of them. Cutting the gradient path
       through the receptor term (signal as a landscape parameter only) does not merely remove the gain,
-      it breaks the model. **Read with care before putting this in the paper:** it shows the receptor
-      gradient is load-bearing for the architecture, but since ctrl_shuffled and ctrl_random keep the
-      same gradient path and score fine, it is evidence about the *mechanism's wiring*, not about the LR
-      prior's biological content. Check whether the collapse is a training-stability artefact (look at
-      the loss curves in the two run dirs) before claiming it as a scientific result.
+      it breaks fate prediction. **Stability check done - it is NOT a training artefact, and the result
+      is stronger than it first looked.** Both nogradR runs train cleanly for all 50 epochs and reach the
+      *best validation loss of any run checked*: val 35.68 (s0) and 36.37 (s1) against v2_meanfield_s5
+      36.47, s6 36.89 and prescient_s5 37.28. `gate_mean` is also effectively identical (0.848/0.867 vs
+      0.841/0.843), so the signal is being used just as much - only the path by which it enters the drift
+      differs. **So this is a clean dissociation: removing the receptor-gradient path fits the observed
+      distributions slightly better while destroying clonal fate prediction (PCC 0.50 -> 0.38).** The
+      gradient path is not what makes the model fit the data; it is what makes the learned field predict
+      fate. This is the one place in the whole study where the LR *mechanism* (not the prior's gene
+      identity) demonstrably earns its place, and it is worth a figure. Note it cuts against reading the
+      distribution metrics as the primary endpoint - cf. 5.2c, where v2 won on W1, and 3.4/4.5/6.1, where
+      the gene controls match v2 on fate PCC.
 - [ ] 6.2 Optional: official PRESCIENT package run (`cctempo/baselines/prescient_official.py`).
 - [ ] 6.3 Optional: more seeds for the two headline models (tier3).
 
