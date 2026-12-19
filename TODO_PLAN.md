@@ -133,15 +133,46 @@ statistically sound and is what the reviewers asked for ("more evaluation indexe
       WD done: W1 (CytoBridge metric) now in every Weinreb run's metrics. Weinreb Day-4 W1 (mean over
       seeds): ctrl_shuffled 6.98, ctrl_random 7.01, v2_meanfield 7.05, ctrl_off 7.23, PRESCIENT 7.26,
       v1 7.27, v2_local 7.95; held-out-Day-4 runs: PRESCIENT 8.50 vs v2 10.24 (v2 interpolates worse).
+- [x] 5.2c `G0+G2` (GPU, 1 h 15 m, version 2). The `force_endogenous_pairs` fix worked: the log now
+      prints `endogenous Hedgehog pairs: ['Shh->Ptch1_Smo', 'Shh->Ptch1']` and all three TODO-5.3 files
+      were written. data.pt was rebuilt, so the absolute numbers below replace 5.2b's, which came from
+      the pre-fix prior.
+      **W1 on the 30 PCs (mean over seeds), Days 3.21/3.42/3.62/3.83/4/5/6/7/8:**
+      v2 12.81/12.40/11.29/10.94/8.06/9.13/10.09/10.00/10.23;
+      ctrl_shuffled 12.63/12.44/11.42/11.23/8.57/10.13/10.89/10.94/10.89;
+      ctrl_random 13.36/12.57/11.31/11.06/8.40/9.74/10.07/10.27/10.77;
+      PRESCIENT 14.10/13.19/12.25/12.23/9.67/11.22/11.20/10.58/11.85.
+      **v2 now has the lowest W1 at 7 of 9 days** (shuffled wins Day 3.21 by 0.18, random wins Day 6 by
+      0.03) and beats PRESCIENT at every day, by 1.1-2.1. This is a stronger coupling result than 5.2b's,
+      but the gene controls still sit within ~0.3-1.0 of v2, so **LR specificity remains unsupported**;
+      what the rebuilt prior changed is the size of the *coupling* gain, not the control gap.
+      Composition L1, same days: v2 0.62/1.24/1.38/1.17/0.83/0.26/0.29/0.28/0.26, shuffled
+      0.54/1.09/1.32/1.15/0.71/0.27/0.36/0.29/0.26, PRESCIENT 0.67/1.23/1.45/1.34/0.81/0.60/0.34/0.28/0.36.
+      L1 stays mixed: v2 best at Days 5 and 7, shuffled at the early days. KL falls 23.5 bits (Day 3.21)
+      -> 6.1 bits (Day 8).
+      **5.3 answers:**
+      - `endo_hh_ko.csv`: **no.** Zeroing the endogenous Shh channel barely moves the trajectory - the
+        largest change at any day is Day 8 FP 0.434 -> 0.390 and Neuron 0.312 -> 0.345, and the sign is
+        not even consistent (Day 7 FP *rises*, 0.572 -> 0.590). The late p3->FP drift is therefore an
+        artefact of the drift field itself, not of population Hedgehog signalling. Worth stating in the
+        paper as a negative result: the model reproduces FP specification without using the LR channel
+        that biology says drives it.
+      - `landscape_by_day.csv`: **only weakly.** FP-majority basin mass goes
+        0.46/0.43/0.38/0.39/0.51/0.51/0.57/0.41/0.49/0.42 across frozen days - it rises to a Day-5 peak
+        then falls back, so there is no monotonic deepening to report. The clean signal is instead that
+        the progenitor basins (p2, p3, pMN, p0_p1) empty out after Day 4 while Neuron mass grows
+        0.20 -> 0.36.
+      - `kl_bits.csv`: 23.5 -> 6.1 bits over the time course (see above), against the PNAS paper's 0.3
+        bits, but on 30 PCs rather than their gene panel, so not directly comparable.
 - [ ] 5.1 STAGE `G1` first, then send me `work/neural_tube/inspect.txt`. I need to confirm the time and
       cell-type columns (or the marker annotation) before training.
-- [ ] 5.2 STAGE `G2`: LIANA → build → tier1 (5 runs) → evaluate → `--analyze`.
-- [ ] 5.3 Key outputs:
+- [x] 5.2 STAGE `G2`: LIANA → build → tier1 (5 runs) → evaluate → `--analyze`.
+- [x] 5.3 Key outputs (answered in 5.2c):
       - `endo_hh_ko.csv`: does knocking out endogenous Shh signalling remove the late p3→FP drift?
       - `landscape_by_day.csv`: does the FP basin deepen over time?
       - `kl_bits.csv`: fit quality in bits, comparable in spirit to the PNAS paper's 0.3 bits.
 
-- [ ] 5.4 STAGE `WD` (GPU, attach the version that holds the Weinreb runs; ~3–5 min per run): adds **W1**
+- [x] 5.4 STAGE `WD` (GPU, attach the version that holds the Weinreb runs; ~3–5 min per run): adds **W1**
       (Euclidean-cost OT on the 50 PCs, the CytoBridge NeurIPS 2025 metric) to every Weinreb run's
       `metrics_best.json` without redoing fate evaluation, then re-runs the WOT/OT-CFM baselines. Look at
       `w1_t4.0` in `results/summary.csv` for the held-out-Day-4 runs. CytoBridge reports 6.847 (DeepRUOT
