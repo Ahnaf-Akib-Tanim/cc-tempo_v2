@@ -180,8 +180,24 @@ statistically sound and is what the reviewers asked for ("more evaluation indexe
       not the raw value (see literature/SOTA_COMPARISON.md). Can run together with G2: `STAGE = 'G2+WD'`.
 
 ## Phase 6: robustness + extras (tier 2/3, as budget allows)
-- [ ] 6.1 STAGE `W2`, Weinreb tier2: CCC-method robustness (CellPhoneDB/CellChat/NATMI/Connectome via LIANA), random-gene
-      control, held-out Day-4 interpolation.
+- [x] 6.1 STAGE `W2`, Weinreb tier2 (GPU, version 3, 5 min: every tier-2 run already existed from the
+      earlier Kaggle work, so the grid only re-evaluated). CCC-method robustness is **confirmed and the
+      priors really do differ** - `lr_<method>.json` is swapped in at load time by `load_dataset`, and the
+      per-method 128-pair sets share only ~51% of their pairs with `rank_aggregate` (cellchat 64/128,
+      cellphonedb 66, natmi 65, connectome 65, singlecellsignalr 65, geometric_mean 65).
+      **Fate-bias PCC (mean +- sd over seeds):** ctrl_random 0.5045+-0.0061 (2), v2_meanfield
+      (rank_aggregate) 0.5004+-0.0042 (5), v2_meanfield_natmi 0.4887+-0.0067 (2), _cellphonedb
+      0.4884+-0.0116 (2), _cellchat 0.4859+-0.0033 (2), ctrl_shuffled 0.4820+-0.0128 (5),
+      v2_meanfield_hold4 0.4775+-0.0164 (2), prescient 0.4716+-0.0137 (5), ctrl_off 0.4685+-0.0155 (3),
+      v2_local 0.4656+-0.0443 (2), v1 0.4558+-0.0144 (3).
+      **Reading: swapping the CCC method moves the score by at most 0.015, well inside the controls'
+      spread, and `ctrl_random` scores highest of all.** So the result is robust to how the LR prior is
+      inferred - which also means it is robust in the unhelpful direction: no inference method beats
+      random genes. Only v2_meanfield vs prescient survives as a paired difference (Cliff's delta 1.0,
+      Mann-Whitney p 0.004) and even that does not survive Holm correction (p 0.218).
+      Still open from this tier: the held-out Day-4 interpolation story (v2_meanfield_hold4 0.4775 vs
+      prescient_hold4 0.4665) is weak on fate PCC, and 5.2b already showed v2 interpolates *worse* than
+      PRESCIENT on W1 (10.24 vs 8.50). Worth one paragraph in the paper as a stated limitation.
 - [ ] 6.2 Optional: official PRESCIENT package run (`cctempo/baselines/prescient_official.py`).
 - [ ] 6.3 Optional: more seeds for the two headline models (tier3).
 
