@@ -198,6 +198,22 @@ statistically sound and is what the reviewers asked for ("more evaluation indexe
       Still open from this tier: the held-out Day-4 interpolation story (v2_meanfield_hold4 0.4775 vs
       prescient_hold4 0.4665) is weak on fate PCC, and 5.2b already showed v2 interpolates *worse* than
       PRESCIENT on W1 (10.24 vs 8.50). Worth one paragraph in the paper as a stated limitation.
+- [x] 6.1b STAGE `W3`, Weinreb tier3 (GPU, version 4, 46 min, 12 new runs, no failures; 47 runs total).
+      Added v2_meanfield and prescient seeds 5-9 (both now n=10) and the `v2_mf_nogradR` ablation.
+      **Doubling the seeds fixed the power problem: v2_meanfield 0.5007+-0.0031 vs prescient
+      0.4746+-0.0150, Cliff's delta 1.00, Mann-Whitney p 1e-4, and p_holm 0.0055 - it now survives
+      multiple-comparison correction.** This is the headline paired number for the paper; at n=5 it was
+      p_holm 0.218. Nothing else changed sign: vs ctrl_shuffled p_holm 0.92, and ctrl_random
+      (0.5045) still edges v2 out (delta -0.50), so coupling is now statistically defensible while LR
+      specificity remains unsupported.
+      **`v2_mf_nogradR` collapses to 0.3815+-0.0389** - far below every other model including v1
+      (0.4558) and ctrl_off (0.4685), Cliff's delta -1.00 against all of them. Cutting the gradient path
+      through the receptor term (signal as a landscape parameter only) does not merely remove the gain,
+      it breaks the model. **Read with care before putting this in the paper:** it shows the receptor
+      gradient is load-bearing for the architecture, but since ctrl_shuffled and ctrl_random keep the
+      same gradient path and score fine, it is evidence about the *mechanism's wiring*, not about the LR
+      prior's biological content. Check whether the collapse is a training-stability artefact (look at
+      the loss curves in the two run dirs) before claiming it as a scientific result.
 - [ ] 6.2 Optional: official PRESCIENT package run (`cctempo/baselines/prescient_official.py`).
 - [ ] 6.3 Optional: more seeds for the two headline models (tier3).
 
