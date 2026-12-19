@@ -129,7 +129,7 @@ statistically sound and is what the reviewers asked for ("more evaluation indexe
       first question is still open. Fixed: `prepare.force_endogenous_pairs` (new option in select_pairs)
       now forces `Shh>Ptch1_Smo` in as an endogenous HH channel. **Next version: `STAGE = 'G2'` again**
       (it rebuilds data.pt and retrains; the old runs are left in place, so delete work/neural_tube/runs
-      or expect them to be skipped as already finished).
+      run `STAGE = 'G0+G2'`: the new stage G0 sets the old runs aside, as F1 does for cytokine).
       WD done: W1 (CytoBridge metric) now in every Weinreb run's metrics. Weinreb Day-4 W1 (mean over
       seeds): ctrl_shuffled 6.98, ctrl_random 7.01, v2_meanfield 7.05, ctrl_off 7.23, PRESCIENT 7.26,
       v1 7.27, v2_local 7.95; held-out-Day-4 runs: PRESCIENT 8.50 vs v2 10.24 (v2 interpolates worse).

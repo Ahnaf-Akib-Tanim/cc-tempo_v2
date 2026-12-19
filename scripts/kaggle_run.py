@@ -185,6 +185,14 @@ def stage(st):
         run(f"{py} scripts/11_neural_tube.py --prepare {R}")
         shutil.rmtree(f"{ROOT}/raw/neural_tube", ignore_errors=True)
         run(f"cat {ROOT}/work/neural_tube/inspect.txt")
+    elif st == "G0":   # set the neural-tube runs aside so a rebuilt data.pt is trained from scratch
+        runs = f"{ROOT}/work/neural_tube/runs"
+        if os.path.isdir(runs) and os.listdir(runs):
+            prev = f"{runs}_prev_{time.strftime('%Y%m%d_%H%M')}"
+            shutil.move(runs, prev)
+            say(f"[G0] earlier neural-tube runs moved to {prev} (they were trained on the previous data.pt)")
+        else:
+            say("[G0] no neural-tube runs to set aside")
     elif st == "G2":
         if need("work/neural_tube/nt_log.h5ad", "Attach the version that ran stage G1 (or run G1+G2)."):
             run(f"{py} scripts/02_liana_ccc.py --config neural_tube.yaml {R}")
@@ -197,9 +205,9 @@ def stage(st):
 
 
 STAGES = [x.strip().upper() for x in args.stage.split("+") if x.strip()]
-bad = [x for x in STAGES if x not in ("A", "B", "C", "D", "E", "EP", "WD", "W2", "W3", "F1", "F2", "G1", "G2")]
+bad = [x for x in STAGES if x not in ("A", "B", "C", "D", "E", "EP", "WD", "W2", "W3", "F1", "F2", "G0", "G1", "G2")]
 if bad:
-    sys.exit(f"unknown stage(s) {bad}; valid: A B C D E EP WD W2 W3 F1 F2 G1 G2")
+    sys.exit(f"unknown stage(s) {bad}; valid: A B C D E EP WD W2 W3 F1 F2 G0 G1 G2")
 GPU_STAGES = {"C", "D", "E", "WD", "W2", "W3", "F2", "G2"}
 
 
