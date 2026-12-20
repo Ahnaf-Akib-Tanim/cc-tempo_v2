@@ -46,7 +46,7 @@ differs from them.
 
 | ★ | File | Paper | Link | Why it matters |
 |---|---|---|---|---|
-| ★★★ | — (manual download, see below) | Cislo, Delás, Briscoe, Siggia. *Reconstructing Waddington's Landscape from Data*. bioRxiv 2025 (the "Cislo et al. PNAS 2025" in our outline). | [doi:10.1101/2025.08.11.669575](https://doi.org/10.1101/2025.08.11.669575) | Morse–Smale landscapes, a path-integral Fokker–Planck fit and morphogen-dependent landscapes for the neural tube. Our Phase 5 hypotheses (late p3→FP drift, deepening FP basin, KL bits) are framed against it. **Check whether the PNAS version exists and update the citation.** |
+| ★★★ | `cislo2025_waddington_landscape.pdf` | Cislo, Delás, Briscoe, Siggia. *Reconstructing Waddington's landscape from data*. **PNAS 122(49):e2521762122, 9 Dec 2025** (e-pub 3 Dec 2025). | [doi:10.1073/pnas.2521762122](https://doi.org/10.1073/pnas.2521762122) | Morse–Smale landscapes, a path-integral Fokker–Planck fit and morphogen-dependent landscapes for the neural tube. Our Phase 5 hypotheses (late p3→FP drift, deepening FP basin, KL bits) are framed against it. **Citation verified 2026-12-20 via PubMed (PMID 41337485, PMC12704731): the PNAS version does exist, so "Cislo et al., PNAS 2025" in the outline is correct and the bioRxiv preprint (10.1101/2025.08.11.669575) should not be cited instead.** |
 | ★★ | `saez2022_geometrical_landscapes.pdf` | Sáez, Blassberg, Camacho-Aguilar, Siggia, Rand, Briscoe. *Statistically derived geometrical landscapes capture principles of decision-making dynamics during cell fate transitions*. Cell Systems 2022. | [doi:10.1016/j.cels.2021.08.013](https://doi.org/10.1016/j.cels.2021.08.013) | Signal-dependent landscapes fitted with approximate Bayesian computation; bifurcations against signal level. Precedent for our bifurcation diagrams against α. |
 | ★ | `raju_siggia2023_geometrical_perspective.pdf` | Raju, Siggia. *A geometrical perspective on development*. 2023 review. | [arXiv:2305.03366](https://arxiv.org/abs/2305.03366) | Review for the Introduction (Waddington → Morse–Smale). |
 | ★ | `zhang2025_dynamical_systems_scrnaseq_review.pdf` | Zhang, Sun, Peng, Li, Zhou. *Integrating Dynamical Systems Modeling with Spatiotemporal scRNA-seq Data Analysis*. Entropy 2025 (review). | [arXiv:2503.11347](https://arxiv.org/abs/2503.11347) | Recent review that covers landscapes, OT and interaction models. Useful for positioning the paper. |
@@ -65,15 +65,16 @@ differs from them.
 
 bioRxiv and Cell blocked automated downloads. Save each one in `pdfs/` under the file name given.
 
-- `cislo2025_waddington_landscape.pdf`: https://www.biorxiv.org/content/10.1101/2025.08.11.669575v1.full.pdf
-- `schiebinger2019_waddington_ot.pdf`: https://pmc.ncbi.nlm.nih.gov/articles/PMC6402800/ (open access; use "PDF" on the page)
+- `schiebinger2019_waddington_ot.pdf`: https://pmc.ncbi.nlm.nih.gov/articles/PMC6402800/ — use the "PDF" link
+  on that page. It is **not** in the PMC open-access S3 buckets (tried `oa_comm`, `oa_noncomm` and the bare
+  prefix: all 404), and Europe PMC returns 403, so it cannot be fetched by script. This is the only paper
+  of the 21 still missing.
 
 ## Worth adding later (not yet searched or verified)
 
 - TIGON (Sha et al., Nat Mach Intell 2024): growth plus dynamics from snapshots.
 - CellPhoneDB v2/v5, NATMI, Connectome: the other LIANA methods named in Phase 6.1.
 - scDiffEq, PI-SDE, and other neural-SDE fate models.
-- The published PNAS version of Cislo et al., if it exists.
 
 ## What this literature means for the paper
 
