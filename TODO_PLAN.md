@@ -249,9 +249,16 @@ statistically sound and is what the reviewers asked for ("more evaluation indexe
 - [ ] 7.1 Web tool: create a Hugging Face Space (Gradio, CPU). Upload `app/`, `cctempo/`, `configs/`,
       `app/requirements.txt`, one trained run folder plus its `data.pt` and classifier. Steps are in docs/USER_GUIDE.md.
 - [x] 7.2 `python scripts/12_make_report.py --root .` → `results/RESULTS_REPORT.md` (all tables).
+- [x] 7.2b Figures: `python scripts/13_make_figures.py` -> `paper/figures/` (PNG 300 dpi + vector PDF),
+      captions drafted in `paper/figures/CAPTIONS.md`. Built fig2 (ligands redirect fate), fig3 (synthetic
+      ground truth), fig4 (capacity controls), fig5 (endpoint conflict), fig6 (neural tube). Every panel
+      is drawn from a CSV under `work/*/results/`, so a re-run regenerates them. STILL MISSING, because
+      they are drawn artwork and not plots: Fig. 1 concept schematic and the model schematic.
 - [ ] 7.3 Rewrite the manuscript following `paper/revised_manuscript_outline.md`. Methods go to Methods,
       R/CLI commands go to Supplementary, and the derivations come from docs/DERIVATIONS.md.
-- [ ] 7.4 Fill the numbers into `paper/response_to_reviewers_draft.md`.
+- [x] 7.4 Fill the numbers into `paper/response_to_reviewers_draft.md`. Done 2026-12-21. The five
+      remaining `[[...]]` all need something external: a GitHub/Zenodo URL, a Hugging Face URL, a booked
+      proofread, a supplementary note number, and one control-gene-corrected growth score not yet run.
 - [ ] 7.5 Language editing (Reviewer 3): get a native-English proofread or use a professional service before submission.
 - [ ] 7.6 Make a GitHub release + Zenodo DOI and cite it in Code Availability.
 
