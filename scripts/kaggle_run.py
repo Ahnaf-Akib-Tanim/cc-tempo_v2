@@ -43,6 +43,28 @@ def say(*a):
 
 
 # ------------------------------------------------------------------ restore
+def merge(src, dst):
+    """Copy src over dst keeping, for each file, whichever copy has the newer mtime.
+
+    Replaces copytree(dirs_exist_ok=True), which overwrites unconditionally and so makes the result
+    depend on the order the inputs happen to be walked in.
+    """
+    if not os.path.isdir(src):
+        return
+    kept = 0
+    for base, _dirs, files in os.walk(src):
+        out = os.path.normpath(os.path.join(dst, os.path.relpath(base, src)))
+        os.makedirs(out, exist_ok=True)
+        for f in files:
+            a, b = os.path.join(base, f), os.path.join(out, f)
+            if os.path.exists(b) and os.path.getmtime(b) >= os.path.getmtime(a):
+                kept += 1
+                continue
+            shutil.copy2(a, b)
+    if kept:
+        say(f"    kept {kept} newer file(s) already in place")
+
+
 def restore():
     """Copy every `work/` folder found in the attached inputs (any depth) into ROOT/work.
 
@@ -64,12 +86,20 @@ def restore():
         if depth >= 6:
             dirs[:] = []
         zips += [os.path.join(base, f) for f in files if f.startswith("cct_outputs") and f.endswith(".zip")]
+    # Inputs are merged per FILE, newest mtime wins. Do not order the inputs instead: a Kaggle input
+    # directory's mtime is its mount time, not the version's age, so an older collaborator snapshot can
+    # look newer and silently clobber freshly computed metrics_best.json (this is what dropped the W1
+    # values stage WD wrote; only runs absent from the other snapshot survived).
+    tmp = f"{ROOT}/_restore_tmp"
     for z in zips:
         say("unzipping", z)
-        subprocess.run(["unzip", "-o", "-q", z, "-d", ROOT])
-    for w in sorted(works, key=os.path.getmtime):  # newest last, so it wins
+        shutil.rmtree(tmp, ignore_errors=True)
+        subprocess.run(["unzip", "-o", "-q", z, "-d", tmp])
+        merge(f"{tmp}/work", f"{ROOT}/work")
+    shutil.rmtree(tmp, ignore_errors=True)
+    for w in works:
         say("restoring", w)
-        shutil.copytree(w, f"{ROOT}/work", dirs_exist_ok=True)
+        merge(w, f"{ROOT}/work")
     if not works and not zips:
         say("!!! nothing restored: no work/ folder in the inputs. Attach the latest version of this "
             "notebook (+ Add Input -> Your Work), or start from a data stage (A, F1, G1).")
