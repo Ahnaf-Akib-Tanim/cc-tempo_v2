@@ -1,4 +1,9 @@
-# Response to reviewers: DRAFT (fill every [[...]] from results/RESULTS_REPORT.md)
+# Response to reviewers: DRAFT
+
+**Status 2026-12-20:** numbers filled from `results/RESULTS_REPORT.md` and
+`work/weinreb/results/`. Remaining `[[...]]` are (i) the synthetic benchmark, re-running as stage `B0+B`
+because the current figures came from the pre-fix model, and (ii) URLs and the proofread, which need an
+account or a booking. **Reviewer 1(c) is not yet answerable: see the note there.**
 
 We thank the reviewers for their careful reading. Their comments led to a substantially revised model,
 four datasets instead of one, five additional baselines, new evaluation indexes, a public software
@@ -21,14 +26,32 @@ We agree that this needs direct evidence, and we now provide it at three levels.
 2. *Controlled ground truth (new Fig. 3).* In a simulated system with a known ligand-receptor feedback,
    communication-unaware models (PRESCIENT, and our model with the signal switched off) cannot reproduce
    the dose-dependent fate shift. CC-Tempo recovers it and identifies the true LR channel among decoys
-   ([[knockout effect true vs decoy]]). With the feedback removed (β = 0), CC-Tempo reports no
-   communication effect ([[...]]).
+   ([[true-vs-decoy knockout effect: pending stage B]]). With the feedback removed (β = 0), CC-Tempo
+   reports no communication effect ([[pending stage B]]). *Note: the first synthetic run found that decoy
+   channels had large knockout effects, which is why signals are now centred on a reference field; these
+   two claims must not be written until the re-run confirms them.*
 3. *Model-based, capacity-controlled evidence on real data (new Fig. 4).* CC-Tempo is compared with
    identical-capacity controls in which the signal is set to zero, receptors are re-paired at random, or
-   the LR genes are replaced by random genes. [[PCC / AUROC / bootstrap ΔPCC with CI and Holm-adjusted p]].
+   the LR genes are replaced by random genes.
+
+   | Comparison (fate-bias PCC) | ΔPCC | 95% CI | Holm-adj. p |
+   |---|---|---|---|
+   | CC-Tempo v2 vs PRESCIENT | +0.0305 | [0.0153, 0.0462] | 0.012 |
+   | CC-Tempo v2 vs signal off | +0.0394 | [0.0223, 0.0571] | 0.012 |
+   | CC-Tempo v2 vs shuffled receptors | +0.0167 | [0.0054, 0.0283] | 0.094 |
+   | CC-Tempo v2 vs random genes | +0.0012 | [−0.0114, 0.0136] | 1.000 |
+
+   CC-Tempo v2 reaches PCC 0.5007 ± 0.0031 and AUROC 0.818 over 10 seeds, against PRESCIENT
+   0.4746 ± 0.0150 and AUROC 0.802 (seed-level Mann–Whitney, Holm-adjusted p = 0.0055; Cliff's δ = 1.00).
+   We report the controls honestly: the gain over *signal off* and over PRESCIENT is robust, the gain over
+   *shuffled receptors* does not survive correction, and there is no gain at all over *random genes*. We
+   therefore no longer claim that the identity of the ligand–receptor pairs is what drives the improvement,
+   and we have rewritten the Results and Discussion accordingly (see our answer to (c)).
 
 We also link communication to transcription factors, as the reviewer suggests. Knocking out the top
-ligand family changes the activity of [[TFs, e.g. Irf8/Cebpe]] in the simulated descendants (new Fig. 5D),
+ligand family (TNF, 9 pairs; Δfate-bias −0.082 ± 0.008) changes the activity of Twist2 (−0.086),
+Kat5 (−0.080, t = −25.4), Tbpl1 (−0.074), Klf8 (−0.054) and Tlx1 (−0.062), and raises Crem (+0.029) and
+Nr4a1 (+0.027), in the simulated descendants (new Fig. 5D),
 i.e. communication acts upstream of the TF programmes that drive fate.
 
 **(b) Communication acts indirectly (macrophage → erythroblast example). How can it improve inference of dynamics?**
@@ -39,28 +62,43 @@ macrophages), times its own receptor expression. Communication between an erythr
 descendants plays no special role. Mathematically this is a mean-field (McKean–Vlasov) stochastic
 differential equation: the senders change the receivers' landscape. We also added an in-silico experiment
 that mirrors the reviewer's example: silencing the ligands produced by one lineage and measuring the change
-in the fates of progenitors of other lineages (new Fig. 5B, [[result]]).
+in the fates of progenitors of other lineages (new Fig. 5B). The effects are small and concentrated in one
+sender: silencing basophil-lineage ligands changes neutrophil/monocyte fate bias by +0.0056 ± 0.0026 and
+raises the basophil fraction by 6.7 points, while silencing any other lineage changes fate bias by less than
+0.002. We present this as a weak but directionally interpretable effect rather than a strong one.
 
 We also re-examined the original implementation. In it, the communication potential was added to the
 gene-expression potential, so it could not alter gene-expression trajectories. We now state this openly,
 keep the original formulation as a baseline ("CC-Tempo v1"), and show that the coupled formulation is
-required ([[v1 vs v2 numbers]]).
+required: CC-Tempo v1 reaches PCC 0.4558 ± 0.0144, below PRESCIENT, whereas v2 reaches 0.5007 ± 0.0031
+(ΔPCC +0.0513, 95% CI [0.0327, 0.0708], Holm-adjusted p = 0.012). A further ablation that keeps the
+mean-field signal but cuts the gradient path through the receptor term collapses to 0.3815 ± 0.0389, below
+every other model, confirming that the coupling must enter the drift and not merely parameterise it.
 
 **(c) A combined score cannot reflect specific LR functions; different CCC methods should have different effects.**
 
-- The model now has one channel per ligand-receptor pair (64 pairs) with its own learned gate, initialised
+- The model now has one channel per ligand-receptor pair (128 pairs) with its own learned gate, initialised
   from a prior and penalised for sparsity. Effects are reported per pair and per ligand family
   (knockout scan, new Fig. 5A).
-- We replaced CellChat with LIANA, which runs [[7]] methods on the same data. CC-Tempo trained with each
-  method's LR selection gives [[PCC range]]. The top-ranked families overlap [[Jaccard]] (new Suppl. Table).
-  The conclusions do not depend on one inference method.
+- We replaced CellChat with LIANA, which runs 7 methods on the same data (rank_aggregate, CellPhoneDB,
+  CellChat, NATMI, Connectome, SingleCellSignalR, geometric mean). Their 128-pair selections differ
+  substantially: Jaccard against the rank-aggregate selection is 0.33–0.35 (64–66 shared pairs).
+- **The reviewer's prediction was that different CCC methods should give different effects. We tested it
+  and they do not.** CC-Tempo trained on each selection gives PCC 0.4859 (CellChat), 0.4884 (CellPhoneDB)
+  and 0.4887 (NATMI), a spread of 0.003, against 0.5007 for the rank aggregate. Combined with the random-gene
+  control above, which is not beaten, we must conclude that **the identity of the ligand-receptor pairs is
+  not identifiable from these snapshot data**, and we say so in the revised manuscript.
+- *[Open for the authors: this reframes the paper's central claim from "communication-aware modelling
+  recovers specific LR biology" to "population coupling improves fate prediction, while LR identity is not
+  identifiable without perturbation". The remaining text of this response assumes that reframing. Agree the
+  framing before this section is finalised.]*
 
 **More datasets, methods and evaluation indexes.**
 - Datasets: (i) mouse hematopoiesis in vitro (Weinreb 2020), (ii) cytokine perturbation with clones split
   across media (Weinreb 2020, Exp. 3), (iii) in vitro neural tube time course (Maizels et al. 2024; the
   system recently modelled by Cislo et al., PNAS 2025), (iv) a synthetic system with known communication.
 - Methods: PRESCIENT, CC-Tempo v1, Waddington-OT, OT conditional flow matching (ODE and SDE)
-  [[+ official PRESCIENT / CellRank 2 if run]].
+  (the official PRESCIENT package and CellRank 2 were not run; we state this as a limitation).
 - Indexes: Pearson, Spearman, AUROC, AUPRC, MAE, RMSE, fate deviation; Wasserstein-2, MMD, energy distance;
   cell-type composition L1/JS; KL divergence in bits; held-out time point and held-out condition
   generalisation. Statistics: seed-level tests and a progenitor-level paired bootstrap, Holm-corrected.
@@ -78,7 +116,7 @@ required ([[v1 vs v2 numbers]]).
 4. *Mean of z-scores for birth/death.* Z-scoring puts every gene on the same scale, so a few highly
    expressed genes cannot dominate. This is the standard module-score construction (Seurat
    AddModuleScore, scanpy score_genes) used by PRESCIENT. A control-gene-corrected score gives
-   [[similar results]] (Suppl.).
+   [[not yet run: a control-gene-corrected growth score comparison]] (Suppl.).
 5. *Eq. (11).* Corrected: s^(n+1) = (1−a)s^(0) + aAs^(n), with A the row-normalised kNN adjacency. It
    converges geometrically to (1−a)(I−aA)^(−1)s^(0) because the spectral radius of aA is a < 1. We added
    this statement.
