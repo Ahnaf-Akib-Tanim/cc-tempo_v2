@@ -161,6 +161,15 @@ def stage(st):
         run(f"{py} scripts/02_liana_ccc.py --config weinreb.yaml {R}")
         run(f"{py} scripts/03_build_dataset.py --config weinreb.yaml {R}")
         shutil.rmtree(f"{ROOT}/raw/weinreb", ignore_errors=True)   # 2 GB download no longer needed
+    elif st == "B0":   # set the synthetic runs AND their datasets aside so stage B retrains from scratch
+        work = f"{ROOT}/work/synthetic"
+        moved = []
+        stamp = time.strftime("%Y%m%d_%H%M")
+        for d in sorted(glob.glob(f"{work}/runs_c_beta*")) + sorted(glob.glob(f"{work}/data_beta*.pt")):
+            shutil.move(d, f"{d}_prev_{stamp}" if os.path.isdir(d) else f"{d[:-3]}_prev_{stamp}.pt")
+            moved.append(os.path.basename(d))
+        say(f"[B0] set aside {len(moved)} synthetic item(s): {moved}" if moved
+            else "[B0] no synthetic runs or datasets to set aside")
     elif st == "B":
         run(f"{py} scripts/04_synthetic_benchmark.py {R}")
     elif st == "C":
@@ -235,10 +244,10 @@ def stage(st):
 
 
 STAGES = [x.strip().upper() for x in args.stage.split("+") if x.strip()]
-bad = [x for x in STAGES if x not in ("A", "B", "C", "D", "E", "EP", "WD", "W2", "W3", "F1", "F2", "G0", "G1", "G2")]
+bad = [x for x in STAGES if x not in ("A", "B", "C", "D", "E", "EP", "WD", "W2", "W3", "F1", "F2", "G0", "G1", "G2", "B0")]
 if bad:
-    sys.exit(f"unknown stage(s) {bad}; valid: A B C D E EP WD W2 W3 F1 F2 G0 G1 G2")
-GPU_STAGES = {"C", "D", "E", "WD", "W2", "W3", "F2", "G2"}
+    sys.exit(f"unknown stage(s) {bad}; valid: A B B0 C D E EP WD W2 W3 F1 F2 G0 G1 G2")
+GPU_STAGES = {"B", "C", "D", "E", "WD", "W2", "W3", "F2", "G2"}
 
 
 def pack():
