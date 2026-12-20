@@ -15,13 +15,13 @@ statistically sound and is what the reviewers asked for ("more evaluation indexe
 
 ## Phase 0: setup (≈30 min, once)
 - [x] 0.1 GitHub repo: https://github.com/Ahnaf-Akib-Tanim/cc-tempo_v2 (code pushed; `raw/` and `work/` stay local via `.gitignore`).
-- [ ] 0.2 Kaggle: verify your phone. New Notebook → Import `kaggle/cctempo_kaggle_runner.ipynb` →
+- [x] 0.2 Kaggle: verify your phone. New Notebook → Import `kaggle/cctempo_kaggle_runner.ipynb` →
       Accelerator **GPU T4 x2**, Internet **ON**. Read `kaggle/KAGGLE_GUIDE.md` once.
-- [ ] 0.3 How every Kaggle step works: set `STAGE` in cell 2 → **Save Version → Save & Run All (Commit)** →
+- [x] 0.3 How every Kaggle step works: set `STAGE` in cell 2 → **Save Version → Save & Run All (Commit)** →
       wait (browser can be closed) → download `cct_outputs.zip` from the version's Output → send it to me.
       For the next stage, **+ Add Input → Your Work → latest version of this notebook**, change `STAGE`, and run again.
 - [ ] 0.4 Locally (optional): `pip install -e .[dev]` then `pytest -q tests` (CPU, about 30 s).
-- [ ] 0.5 After you change code locally (or I do): `git add -A && git commit -m "..." && git push`.
+- [x] 0.5 After you change code locally (or I do): `git add -A && git commit -m "..." && git push`.
       The notebook always pulls the latest code.
 
 ## Phase 1: data (STAGE `A`, Accelerator None; ≈1–1.5 h)
@@ -34,7 +34,14 @@ statistically sound and is what the reviewers asked for ("more evaluation indexe
       cannot; no false effect at β = 0. Two problems found and fixed in code: (a) exogenous doses did not
       train (gradient was cut), (b) decoy channels had large knockout effects (channels used as hidden
       state features) → signals are now centred on a reference field (docs/DERIVATIONS.md §1).
-- [ ] 2.2 Re-run STAGE `B` with the fixed model (part of the next version, see 3.2).
+- [ ] 2.2 Re-run STAGE `B` with the fixed model. **Launched 2026-12-20 as `B0+B` (version 6).** This was
+      overlooked for a long time: every synthetic number in `work/synthetic/results` still came from the
+      pre-fix model of 2.1, i.e. from the very run that found the exogenous-dose and decoy-channel bugs,
+      so Figure 2's ground-truth evidence rested on a model with known bugs in the mechanism it
+      demonstrates. Stage B alone would not have fixed it: train_one skips a run whose run_summary.json
+      exists, and the generator only writes data_beta*.pt when missing, so new stage B0 sets both aside
+      first. Note the restore summary prints `work/synthetic: data.pt NO, finished runs 0` even when the
+      folder is full, because that check looks for data.pt and runs/, not data_beta*.pt and runs_c_beta*/.
 
 ## Phase 3: Weinreb main experiments (the core of the paper)
 - [x] 3.1 Timing (STAGE `C`): 50 epochs = 0.30 min (PRESCIENT), 0.47 min (v2). So runs use 2,500 epochs
@@ -66,14 +73,14 @@ statistically sound and is what the reviewers asked for ("more evaluation indexe
       To discuss with the co-authors before the rewrite.
 
 ## Phase 4: cytokine perturbation (Kaggle; strongest biological evidence)
-- [ ] 4.1 `10_cytokine_experiments.py --evidence` (already run locally: results in
+- [x] 4.1 `10_cytokine_experiments.py --evidence` (already run locally: results in
       `work/cytokine/results/evidence_*.csv`, M-CSF vs G-CSF on the same 187 clones, p < 1e-4).
 - [x] 4.2 Cocktail verified (Supp Methods 2.5, 8.1): IL-3, FLT3-L, IL-11, IL-5, TPO, SCF, IL-6, EPO; arms on day 2:
       cocktail / M-CSF / G-CSF / EPO (SCF arm only in GEO metadata, Day 4 only). Config fixed; IL-11 and IL-5
       channels added, so F1's LIANA/build steps must run again (STAGE `F1+F2`).
-- [ ] 4.3 **Next version: `STAGE = 'F1+G1'` (Accelerator None)**. STAGE `F1` (prepare → LIANA → build), then STAGE `F2` (tier1 5 runs → tier2 leave-one-medium-out
+- [x] 4.3 **Next version: `STAGE = 'F1+G1'` (Accelerator None)**. STAGE `F1` (prepare → LIANA → build), then STAGE `F2` (tier1 5 runs → tier2 leave-one-medium-out
       6 runs → evaluate → dose-response).
-- [ ] 4.4 Expected: v2 predicts the held-out medium's composition shift (M-CSF → more monocytes,
+- [x] 4.4 Expected: v2 predicts the held-out medium's composition shift (M-CSF → more monocytes,
       G-CSF → more neutrophils). PRESCIENT cannot, because it has no input for the medium.
 
 ## Phase 5: neural tube, the PNAS system (Kaggle)
@@ -164,7 +171,7 @@ statistically sound and is what the reviewers asked for ("more evaluation indexe
         0.20 -> 0.36.
       - `kl_bits.csv`: 23.5 -> 6.1 bits over the time course (see above), against the PNAS paper's 0.3
         bits, but on 30 PCs rather than their gene panel, so not directly comparable.
-- [ ] 5.1 STAGE `G1` first, then send me `work/neural_tube/inspect.txt`. I need to confirm the time and
+- [x] 5.1 STAGE `G1` first, then send me `work/neural_tube/inspect.txt`. I need to confirm the time and
       cell-type columns (or the marker annotation) before training.
 - [x] 5.2 STAGE `G2`: LIANA → build → tier1 (5 runs) → evaluate → `--analyze`.
 - [x] 5.3 Key outputs (answered in 5.2c):
@@ -222,12 +229,12 @@ statistically sound and is what the reviewers asked for ("more evaluation indexe
       distribution metrics as the primary endpoint - cf. 5.2c, where v2 won on W1, and 3.4/4.5/6.1, where
       the gene controls match v2 on fate PCC.
 - [ ] 6.2 Optional: official PRESCIENT package run (`cctempo/baselines/prescient_official.py`).
-- [ ] 6.3 Optional: more seeds for the two headline models (tier3).
+- [x] 6.3 Optional: more seeds for the two headline models (tier3).
 
 ## Phase 7: tool + paper (laptop)
 - [ ] 7.1 Web tool: create a Hugging Face Space (Gradio, CPU). Upload `app/`, `cctempo/`, `configs/`,
       `app/requirements.txt`, one trained run folder plus its `data.pt` and classifier. Steps are in docs/USER_GUIDE.md.
-- [ ] 7.2 `python scripts/12_make_report.py --root .` → `results/RESULTS_REPORT.md` (all tables).
+- [x] 7.2 `python scripts/12_make_report.py --root .` → `results/RESULTS_REPORT.md` (all tables).
 - [ ] 7.3 Rewrite the manuscript following `paper/revised_manuscript_outline.md`. Methods go to Methods,
       R/CLI commands go to Supplementary, and the derivations come from docs/DERIVATIONS.md.
 - [ ] 7.4 Fill the numbers into `paper/response_to_reviewers_draft.md`.
