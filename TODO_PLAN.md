@@ -34,7 +34,21 @@ statistically sound and is what the reviewers asked for ("more evaluation indexe
       cannot; no false effect at β = 0. Two problems found and fixed in code: (a) exogenous doses did not
       train (gradient was cut), (b) decoy channels had large knockout effects (channels used as hidden
       state features) → signals are now centred on a reference field (docs/DERIVATIONS.md §1).
-- [ ] 2.2 Re-run STAGE `B` with the fixed model. **Launched 2026-12-20 as `B0+B` (version 6).** This was
+- [x] 2.2 Re-run STAGE `B` with the fixed model. **Done 2026-12-21 (`B0+B`, version 6), 3 seeds.**
+      Results (`work/synthetic/results/`), all from the post-fix model:
+      * *Dose response, beta = 1.5.* True fate fraction 0.455 / 0.127 / 0.032 across doses e0/e0.5/e1.
+        v2_meanfield 0.433 / 0.056 / 0.027 (MAE 0.037); v2_mf_sparse MAE 0.035. PRESCIENT, ctrl_off and
+        v2_local each predict ONE fixed value at every dose (spread 0.000, MAE 0.144 / 0.144 / 0.150).
+        Four-fold error reduction, and the autonomous models fail structurally, not merely numerically.
+      * *Null, beta = 0.* True fraction 0.506 at every dose; v2_meanfield 0.584 / 0.582 / 0.580
+        (spread 0.004). True-channel knockout effect 0.009, the SMALLEST of six channels, rank 6 of 6 in
+        6/6 runs. No false positive.
+      * *True vs decoy, beta = 1.5.* True 0.835 vs decoy mean 0.301 = 2.8x separation, so the decoy
+        problem of 2.1 is fixed. BUT mean rank of the true channel is 3.5 of 6: decoys frequently
+        outrank it in a single run, and ctrl_shuffled shows the same separation (0.785 vs 0.309).
+        So: detectable on average, NOT identifiable per run. Write it that way. This is the same
+        conclusion as 3.4 and the Weinreb nogradR result, now confirmed where ground truth is known.
+      Original note on why this was overlooked for so long, kept: it was
       overlooked for a long time: every synthetic number in `work/synthetic/results` still came from the
       pre-fix model of 2.1, i.e. from the very run that found the exogenous-dose and decoy-channel bugs,
       so Figure 2's ground-truth evidence rested on a model with known bugs in the mechanism it

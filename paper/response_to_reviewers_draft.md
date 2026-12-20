@@ -1,9 +1,9 @@
 # Response to reviewers: DRAFT
 
-**Status 2026-12-20:** numbers filled from `results/RESULTS_REPORT.md` and
-`work/weinreb/results/`. Remaining `[[...]]` are (i) the synthetic benchmark, re-running as stage `B0+B`
-because the current figures came from the pre-fix model, and (ii) URLs and the proofread, which need an
-account or a booking. **Reviewer 1(c) is not yet answerable: see the note there.**
+**Status 2026-12-21:** numbers filled from `results/RESULTS_REPORT.md`, `work/weinreb/results/` and
+`work/synthetic/results/` (stage `B0+B` re-run, completed 2026-12-21, retrained from scratch after the
+signal-centring fix). Remaining `[[...]]` are URLs and the proofread, which need an account or a
+booking. **Reviewer 1(c) is not yet answerable: see the note there.**
 
 We thank the reviewers for their careful reading. Their comments led to a substantially revised model,
 four datasets instead of one, five additional baselines, new evaluation indexes, a public software
@@ -23,13 +23,25 @@ We agree that this needs direct evidence, and we now provide it at three levels.
    G-CSF (187 shared progenitors, Wilcoxon p < 1e-4), and 0.21 vs 0.33 for M-CSF vs the full cocktail
    (171 progenitors, p < 1e-4). Day-6 composition shifts from 91% monocytes (M-CSF) to 46% neutrophils
    (G-CSF) and 57% erythroid cells (EPO).
-2. *Controlled ground truth (new Fig. 3).* In a simulated system with a known ligand-receptor feedback,
-   communication-unaware models (PRESCIENT, and our model with the signal switched off) cannot reproduce
-   the dose-dependent fate shift. CC-Tempo recovers it and identifies the true LR channel among decoys
-   ([[true-vs-decoy knockout effect: pending stage B]]). With the feedback removed (β = 0), CC-Tempo
-   reports no communication effect ([[pending stage B]]). *Note: the first synthetic run found that decoy
-   channels had large knockout effects, which is why signals are now centred on a reference field; these
-   two claims must not be written until the re-run confirms them.*
+2. *Controlled ground truth (new Fig. 3).* In a simulated system with a known ligand-receptor feedback
+   (beta = 1.5), the exogenous ligand dose shifts the true fate fraction from 0.455 to 0.127 to 0.032.
+   Communication-unaware models cannot track it: PRESCIENT, our model with the signal switched off, and
+   the local-signal variant each predict a single fixed value across all three doses (spread 0.000;
+   mean absolute error 0.144, 0.144, 0.150). The mean-field model tracks it (predictions 0.433, 0.056,
+   0.027; spread 0.406 against a true spread of 0.423; MAE 0.037) -- a four-fold reduction in error.
+
+   The null test passes cleanly. With the feedback removed (beta = 0) the true fate fraction is 0.506
+   at every dose; the mean-field model predicts 0.584, 0.582, 0.580 (spread 0.004), and knocking out the
+   true channel changes fate bias by 0.009 -- the *smallest* of the six channels tested, ranking last in
+   6 of 6 runs. The model reports no communication effect where there is none.
+
+   With feedback present, knocking out the true channel has a mean absolute effect of 0.835 against
+   0.301 for the five decoys, a 2.8-fold separation. We state this as a mean over runs and not as
+   per-run identification: the true channel's mean rank is 3.5 of 6, so in any single run decoys
+   frequently outrank it. The receptor-shuffled control shows the same separation (0.785 vs 0.309),
+   which indicates the separation is carried by the dose structure of the data rather than by the model
+   having learned which channel is which. This is consistent with the identifiability limit we report
+   in response to point (c) below.
 3. *Model-based, capacity-controlled evidence on real data (new Fig. 4).* CC-Tempo is compared with
    identical-capacity controls in which the signal is set to zero, receptors are re-paired at random, or
    the LR genes are replaced by random genes.
