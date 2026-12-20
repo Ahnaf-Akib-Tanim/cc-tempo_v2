@@ -1,8 +1,8 @@
-# CC-Tempo v2 vs published state of the art (2026-12-18)
+# CC-Tempo v2 vs published state of the art (updated 2026-12-20)
 
 The published numbers come from the PDFs in `pdfs/`. Our numbers come from `TODO_PLAN.md` (Phases 3.2c, 3.4,
-5.0b, 4.5). The raw Weinreb result CSVs are not in this folder, so re-check against `work/weinreb/results`
-before anything goes into the paper.
+5.0b, 4.5, 6.1, 6.1b) and, since 2026-12-20, directly from `work/weinreb/results/runs_long.csv` with W1
+computed for all 47 runs. Weinreb fate PCC now has 10 seeds for the two headline models, not 5.
 
 ## 1. Weinreb in vitro: neutrophil/monocyte fate bias of Day-2 progenitors (Pearson r)
 
@@ -17,10 +17,12 @@ before anything goes into the paper.
 | PRESCIENT 2021 | PRESCIENT, all cells (test not in train) | 0.407 ± 0.019 | |
 | PRESCIENT 2021 | held-out-clone upper bound | 0.487 | |
 | CC-Tempo v1 (original paper) | v1 vs PRESCIENT | 0.52 vs 0.50 | 100 trainings. The audit shows the gain is not caused by communication. |
-| **Ours (v2), MC PCC, 5 seeds** | PRESCIENT (our re-run) | 0.472 ± 0.014 | |
+| **Ours (v2), MC PCC, 10 seeds** | PRESCIENT (our re-run) | 0.4746 ± 0.0150 | 10 seeds |
 | | WOT | 0.491 | |
-| | **v2_meanfield** | **0.500 ± 0.004** | vs PRESCIENT +0.034 [0.018, 0.051], Holm p = 0.003 |
-| | ctrl_shuffled / ctrl_random | 0.482 / 0.505 | vs shuffled: Holm p = 0.08; random equals or beats v2 |
+| | **v2_meanfield** | **0.5007 ± 0.0031** | 10 seeds; vs PRESCIENT delta 1.00, **Holm p = 0.0055** |
+| | ctrl_shuffled / ctrl_random | 0.4820 / 0.5045 | vs shuffled Holm p = 0.92; **random still beats v2** |
+| | v2_mf_nogradR (no receptor gradient) | 0.3815 ± 0.0389 | collapses below every model |
+| | CellPhoneDB / CellChat / NATMI priors | 0.4884 / 0.4859 / 0.4887 | ~51% pair overlap with rank_aggregate |
 | | held-out-clone ceiling | 0.556 | most immature half: 0.478 |
 | Ours, most immature half (EP) | v2 / PRESCIENT / WOT / random | 0.382 / 0.349 / 0.334 / 0.393 | v2 > PRESCIENT +0.039, p = 0.004 |
 
@@ -39,21 +41,61 @@ and epsilon). Reviewers will notice the gap.
 | CytoBridge (NeurIPS 2025), Table 7 | CytoBridge (mean-field interaction + growth) | W1, 50 PCs | **6.847 ± 0.003** |
 | | DeepRUOT (same model, no interaction) | | 6.868 ± 0.003 |
 | | TIGON / MIOFlow / SF2M / Meta FM | | 8.40 / 7.78 / 8.65 / 10.82 |
-| **Ours** | v2_meanfield / PRESCIENT | W2 (our space) | 11.0 / 9.3 (**v2 worse**) |
-| | v2_meanfield / PRESCIENT | KL bits | 16.8 / 7.1 (**v2 worse**) |
+| **Ours, Day 4** | v2_mf_nogradR | W1, our PCs | **6.944** (best of ours) |
+| | ctrl_shuffled / ctrl_random | | 6.983 / 7.005 |
+| | v2_meanfield | | 7.033 |
+| | ctrl_off / v1 / PRESCIENT | | 7.230 / 7.266 / 7.294 |
+| **Ours, held-out Day 4** | PRESCIENT_hold4 / v2_hold4 | | 8.496 / 10.238 (**v2 worse**) |
 
 **How to read it.** The metrics differ (W1 vs W2) and so does the embedding, so the numbers cannot be
 compared directly. Even so, two points stand out:
 - CytoBridge's own interaction gain is 0.3% (6.868 → 6.847), yet they call it evidence of "genuine
   interaction forces". It has no shuffled or random control. Our controls show that a gain this small
   does not identify communication. That is a fair and citable point in our favour.
-- On interpolation, v2 is worse than PRESCIENT. To compare with CytoBridge we would need to compute W1
-  on their 50-PC embedding (cheap to add to the evaluation; check whether their code is public).
+- **The ratio comparison now favours us by an order of magnitude.** Raw W1 values are not comparable across
+  embeddings, but the *gain over a non-coupled baseline in the same pipeline* is. Ours, at Day 4:
+  v2 / PRESCIENT = 0.964, a 3.6% improvement. CytoBridge / DeepRUOT = 0.997, a 0.31% improvement. Our
+  coupling gain is therefore about 12x theirs on the same dataset and the same family of metric.
+- **But our own controls spend that advantage.** ctrl_shuffled gains 4.3% and ctrl_random 4.0% over
+  PRESCIENT, both *more* than v2's 3.6%. So the gain is real and large, and it belongs to the mean-field
+  architecture rather than to the LR prior's gene identity. CytoBridge cannot make either claim, because it
+  ran no such control; the honest statement is that we measured what they asserted, and it came out
+  bigger than theirs and not attributable to biology.
+- On interpolation, v2 remains worse than PRESCIENT (10.238 vs 8.496 on held-out Day 4).
+
+## 2b. Neural tube (no published model comparison exists on this dataset)
+
+v2_meanfield has the lowest W1 at 7 of 9 timepoints and beats PRESCIENT at all 9 by 1.1-2.1. The gene
+controls stay within 0.3-1.0. Maizels/Briscoe report no trajectory-model benchmark, so there is no external
+number; the PNAS landscape paper's 0.3 bits is on a gene panel, not our 30 PCs, so our 6.1 bits at Day 8 is
+not comparable to it.
+
+## 2c. The endpoint conflict (new, and it affects how the paper is framed)
+
+The two endpoints disagree about which model is best, on the same runs:
+
+| Model | Fate PCC (higher better) | W1 Day 4 (lower better) |
+|---|---|---|
+| v2_meanfield | **0.5007** | 7.033 |
+| ctrl_shuffled | 0.4820 | 6.983 |
+| prescient | 0.4746 | 7.294 |
+| v2_mf_nogradR | 0.3815 | **6.944** |
+
+`v2_mf_nogradR` is the best distribution fit and the worst fate predictor, by a wide margin on both. Every
+interaction paper cited here (CytoBridge, scIMF, DeepRUOT, Meta FM, TIGON) reports only the distribution
+column. On that column alone, the ablation that destroys biological predictiveness would be declared the
+winner. This is the strongest available argument that distribution distance is insufficient as a sole
+endpoint for interaction models, and it is ours to make because we have the lineage-traced evaluation.
 
 ## 3. Where we go beyond the SOTA (no published comparison exists)
 
 - **Lineage-traced fate evaluation of an interaction model.** CytoBridge, scIMF and Meta FM report only
-  distribution distances. None of them evaluates clonal fate bias.
+  distribution distances. None of them evaluates clonal fate bias. Section 2c shows this is not a
+  technicality: the two endpoints pick different winners.
+- **A mechanism ablation.** Removing the receptor-gradient path (`v2_mf_nogradR`) separates "uses the
+  population state" from "uses it through the LR mechanism". No interaction paper reports this.
+- **CCC-method robustness.** Fate PCC moves at most 0.015 across CellPhoneDB, CellChat and NATMI priors
+  that share only ~51% of their pairs. No interaction paper varies the inference method.
 - **Capacity-matched negative controls** (signal off, shuffled receptors, random genes). None of the
   interaction papers has them.
 - **Perturbation data.** On cytokine media with clone-matched shifts, v2 improves Day-6 composition L1
@@ -65,7 +107,9 @@ compared directly. Even so, two points stand out:
 
 - Growth / unbalanced transport (CytoBridge, TIGON, DeepRUOT): we have none. PRESCIENT showed that growth
   is the biggest single factor for Weinreb fate PCC (0.196 → 0.347).
-- Distribution fit at held-out time points: v2 is worse than PRESCIENT.
+- Distribution fit at held-out time points: v2 is worse than PRESCIENT (10.238 vs 8.496).
+- Distribution fit at observed time points: v2 (7.033) does not beat our own gene controls (6.983, 7.005),
+  so we cannot claim a best-in-class W1 even within our pipeline.
 - Scale of benchmarks: CytoBridge and scIMF use 4–6 datasets with many baselines. We use 4 datasets with
   the PRESCIENT/WOT/OT-CFM baselines.
 
