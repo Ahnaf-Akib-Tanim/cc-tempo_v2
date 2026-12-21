@@ -4,8 +4,33 @@ Numbering follows `paper/response_to_reviewers_draft.md`. All figures are built 
 `scripts/13_make_figures.py` directly from the CSVs under `work/*/results/`; re-running
 the script after new results regenerates them. PNG (300 dpi) and PDF (vector) of each.
 
-Figures 1 (concept schematic) and the model schematic are **not** produced here: they are
-drawn artwork, not plots, and still need to be made.
+---
+
+### Figure 1 — Why an autonomous landscape cannot work (`fig1_concept`)
+
+A schematic, but not a free-hand one: the percentages are the measured clone-matched biases.
+
+**A.** Current models learn one potential landscape as a function of a cell's own state. A clone sitting
+on the ridge has one landscape, so the model has one prediction.
+
+**B.** The experiment gives the same clones two different outcomes: 22% neutrophil bias in M-csf and 41%
+in G-csf (187 shared clones, Wilcoxon p < 1e-20). The ligands must therefore enter the landscape itself.
+Curve colour identifies the medium and each curve is labelled at its own minimum, so the pairing of
+medium to outcome cannot be misread.
+
+*Note:* the double-well potential is illustrative. It is not the fitted landscape, and the figure should
+not be read as showing real geometry.
+
+---
+
+### Model schematic (`fig_model_schematic`)
+
+How the coupling is wired, for the Methods or as Figure 2A. The population's mean ligand level per
+channel, any ligand added by the experimenter, and the individual cell's receptor read-out combine into
+a signal, which tilts the landscape; the cell's motion then updates the population. The blue arrow on
+the left is the loop that makes the model mean-field: the population producing the ligands is the same
+population being simulated. Setting the signal to zero recovers an autonomous model exactly, which is
+what the `ctrl_off` ablation does.
 
 ---
 

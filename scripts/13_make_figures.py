@@ -380,7 +380,119 @@ def fig6(root, out):
 
 
 
-FIGS = {"fig2": fig2, "fig3": fig3, "fig4": fig4, "fig5": fig5, "fig6": fig6}
+
+# --------------------------------------------------------------------------
+# Figure 1: the idea (schematic, with the measured numbers attached)
+# --------------------------------------------------------------------------
+def fig1(root, out):
+    """Why an autonomous landscape cannot reproduce the cytokine experiment.
+
+    A schematic, but not a free-hand one: the fate percentages annotated on it are
+    the measured clone-matched biases from work/cytokine/results/.
+    """
+    cm = pd.read_csv(f"{root}/work/cytokine/results/evidence_clone_matched.csv")
+    r = cm[(cm.medium_a == "M-csf") & (cm.medium_b == "G-csf")].iloc[0]
+    pct = {"M-csf": r.mean_neu_bias_a * 100, "G-csf": r.mean_neu_bias_b * 100}
+
+    xs = np.linspace(-1.55, 1.55, 400)
+    well = lambda t: (xs ** 2 - 1) ** 2 + t * xs      # tilt t deepens one well
+
+    fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.9))
+
+    # --- A: one landscape, so one answer ---
+    ax = axes[0]
+    ax.plot(xs, well(0.0), "-", color=GRAY, lw=2.4, zorder=3)
+    ax.text(-1.0, -0.62, "monocyte", ha="center", fontsize=8.5, color=MUTED)
+    ax.text(1.0, -0.62, "neutrophil", ha="center", fontsize=8.5, color=MUTED)
+    ax.text(0, -0.62, "one landscape,\nso one prediction", ha="center", fontsize=8.5,
+            color=MUTED)
+    ax.set_title("A  What current models assume", loc="left", pad=8)
+
+    # --- B: the ligands tilt it, and the clones follow ---
+    ax = axes[1]
+    for tilt, med, c in [(0.42, "M-csf", ORANGE), (-0.42, "G-csf", BLUE)]:
+        y = well(tilt)
+        ax.plot(xs, y, "-", color=c, lw=2.4, zorder=3)
+        # label each curve at its own deepest point, so identity is never ambiguous
+        i = int(np.argmin(y))
+        ax.text(xs[i], y[i] - 0.17, f"{med}\n{pct[med]:.0f}% neutrophil",
+                ha="center", va="top", fontsize=8.5, color=c, fontweight="bold")
+    ax.set_title("B  What the experiment shows", loc="left", pad=8)
+
+    for ax in axes:
+        ax.plot([0], [1.06], "o", color=INK, ms=9, zorder=5)
+        ax.text(0, 1.30, "one clone", ha="center", fontsize=8.5, color=INK)
+        ax.set_ylim(-1.35, 2.5)
+        ax.set_xlim(-1.75, 1.75)
+        ax.set_xticks([])
+        ax.set_yticks([])
+        for side in ("top", "right", "left", "bottom"):
+            ax.spines[side].set_visible(False)
+        ax.grid(False)
+
+    fig.text(0.5, -0.02,
+             "The same barcoded clones, split across two media (187 shared clones, Wilcoxon p < 1e-20). "
+             "An autonomous model receives\nidentical input in both arms, so it must return the same answer; "
+             "the ligands have to enter the landscape itself.",
+             ha="center", fontsize=8.5, color=MUTED)
+    save(fig, out, "fig1_concept")
+
+
+# --------------------------------------------------------------------------
+# Figure 2 inset / Supplementary: how the model is wired
+# --------------------------------------------------------------------------
+def figmodel(root, out):
+    """Box-and-arrow schematic of the mean-field coupling, including the loop."""
+    from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
+
+    fig, ax = plt.subplots(figsize=(9.8, 5.0))
+    ax.set_xlim(0, 11.2)
+    ax.set_ylim(0.3, 5.5)
+    ax.axis("off")
+
+    def box(x, y, w, text, h=0.85, fc="#eef3fb", ec=BLUE, bold=False):
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.05",
+                                    fc=fc, ec=ec, lw=1.3, zorder=2))
+        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=8.5,
+                color=INK, zorder=3, fontweight="bold" if bold else "normal")
+        return (x, y, w, h)
+
+    def arrow(p1, p2, color=MUTED, rad=0.0, lw=1.4, z=1):
+        ax.add_patch(FancyArrowPatch(p1, p2, arrowstyle="->", color=color, lw=lw,
+                                     zorder=z, mutation_scale=13,
+                                     connectionstyle=f"arc3,rad={rad}"))
+
+    A = box(1.2, 4.30, 2.4, "Population of cells\nat time $t$", bold=True)
+    B = box(4.5, 4.30, 2.6, "Mean ligand level\nper channel  $L_k(\\mu_t)$")
+    C = box(4.5, 3.10, 2.6, "Ligand added by the\nexperimenter  $e_k(t)$",
+            fc="#fdf0e8", ec=ORANGE)
+    D = box(4.5, 1.90, 2.6, "This cell's receptor\nread-out  $r_k(x)$")
+    E = box(7.9, 3.10, 2.8, "Signal  $s_k(t)$\n(centred on a reference)", bold=True)
+    F = box(7.9, 1.90, 2.8, "Landscape  $U(x;\\,s)$\ntilted by the signal", bold=True)
+    G = box(4.5, 0.70, 2.6, "Cell moves:\n$dx=-\\nabla_x U\\,dt+\\sigma\\,dW$")
+    H = box(1.2, 0.70, 2.4, "Population at\ntime $t+dt$", bold=True)
+
+    mid = lambda b: b[1] + b[3] / 2
+    arrow((3.6, mid(A)), (4.5, mid(B)))
+    arrow((7.1, mid(B)), (7.9, 3.80), rad=-0.15)
+    arrow((7.1, mid(C)), (7.9, mid(E)))
+    arrow((7.1, mid(D)), (7.9, 3.30), rad=-0.12)
+    arrow((9.3, 3.10), (9.3, 2.75))
+    arrow((7.9, mid(F)), (7.1, mid(G)), rad=0.15)
+    arrow((4.5, mid(G)), (3.6, mid(H)))
+    # the loop that makes the model mean-field, drawn clear of every box
+    # z=4 so the arrowhead sits above the box it points into
+    arrow((1.2, mid(H)), (1.18, mid(A)), color=BLUE, rad=0.42, lw=1.9, z=4)
+    ax.text(0.14, 2.6, "the population that produces the ligands\nis the one being simulated",
+            fontsize=8, color=BLUE, va="center", ha="center", rotation=90)
+
+    ax.set_title("How a cell's landscape is tilted by the population around it",
+                 loc="left", fontsize=10, fontweight="bold")
+    save(fig, out, "fig_model_schematic")
+
+
+
+FIGS = {"fig1": fig1, "figmodel": figmodel, "fig2": fig2, "fig3": fig3, "fig4": fig4, "fig5": fig5, "fig6": fig6}
 
 
 def main():
