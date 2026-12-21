@@ -1,29 +1,33 @@
 # Release checklist: GitHub release, Zenodo DOI, Hugging Face Space
 
-Covers TODO 7.1 and 7.6. **Nothing here has been executed.** Every step below publishes
-something under one of the authors' accounts, so each needs a person to run it.
+Covers TODO 7.1 and 7.6. **Nothing has been published.** Every step from section 1 onwards
+puts something on the public internet under one of the authors' accounts, so each needs a
+person to run it. Only the local metadata groundwork in section 0 has been done.
 
 ---
 
-## 0. Decide the licence first — this blocks everything else
+## 0. Confirm the licence — still needs a human yes
 
-The repository has **no LICENSE file**. Without one, the default is "all rights reserved":
-nobody may legally reuse the code, Zenodo will archive it under ambiguous terms, and some
-journals treat a missing licence as failing their code-availability policy.
+A `LICENSE` file is now present at the repo root: **MIT**, copyright "The CC-Tempo authors".
+This was not a fresh choice. `pyproject.toml` has declared `license = { text = "MIT" }` since
+the first v2 commit (`a7afd70`, authored by the repository owner), so the repository was
+already telling users it was MIT while having no licence text to back it. Adding the file
+makes the repository consistent with its own metadata. `CITATION.cff` and `.zenodo.json` now
+record MIT and version 2.0.0 to match.
 
-This is the authors' decision, and possibly the institutions' — BUET and Baylor may both
-have policies on the software their staff and students release. It should not be picked
-casually. Common choices for academic code are MIT (permissive, simplest), BSD-3-Clause
-(permissive, adds a no-endorsement clause) and GPL-3.0 (copyleft; requires derivatives to
-stay open). The data are already public under their own terms and are not affected.
+Two things still need a person, and both must be settled before the release:
 
-Once decided:
+1. **All co-authors agree to MIT.** A declaration by one collaborator in a packaging file is
+   not the same as the group's decision, and BUET and Baylor may each have policies on
+   software their staff and students release. An MIT grant on a published version cannot be
+   withdrawn afterwards.
+2. **The copyright line names the right people.** It currently reads "The CC-Tempo authors"
+   rather than a list. `CITATION.cff` names Jony, M. S. Rahman and Samee — the paper's
+   authors — but the first v2 commit came from a fourth GitHub account, and guessing a legal
+   name from a handle is not something to do in a licence file. Either confirm the collective
+   form is acceptable or replace it with the agreed list of copyright holders.
 
-```bash
-# add the chosen LICENSE file at the repo root, then record it in both metadata files
-# CITATION.cff:  license: MIT
-# .zenodo.json:  "license": "mit"
-```
+The data are already public under their own terms and are not affected by this choice.
 
 ---
 
@@ -42,8 +46,9 @@ reachable (`git rev-list --all --objects -- 'work/*'`). A Zenodo archive snapsho
 the repository, so if those files should not be distributed, the history needs rewriting
 **before** the release, not after. Decide this explicitly rather than by default.
 
-Also delete the `_TODO` key from `.zenodo.json` and fill `version` and `date-released` in
-`CITATION.cff`.
+`version` and `date-released` are filled in `CITATION.cff`; `version`, `license` and
+`access_right` are filled in `.zenodo.json`. Still to do there: delete the `_TODO` key from
+`.zenodo.json` and add `related_identifiers` with the paper DOI once it is known.
 
 ---
 

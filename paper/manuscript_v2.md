@@ -208,9 +208,12 @@ the molecules supplying it. Any paper reporting the top row without the second w
 biological discovery that its own control contradicts.
 
 **Other baselines.** Waddington-OT reaches 0.491 ± 0.007 and the flow-matching baselines considerably
-less (OT-CFM 0.275 ± 0.030; OT-CFM-SDE 0.310 ± 0.012). We do not read the flow-matching numbers as a
-verdict on those methods: they are designed for distributional transport, not clonal fate prediction, and
-§6 shows the two objectives can actively disagree.
+less (OT-CFM 0.275 ± 0.030; OT-CFM-SDE 0.310 ± 0.012). Waddington-OT is thus the strongest competitor here,
+only 0.010 behind our model, and a reader who knows the 0.150 reported for it by Yeo et al. (2021) should
+not expect that figure to reproduce: that number comes from a different evaluation split, and our absolute
+scores are not comparable with published ones for reasons we set out in the Discussion. We do not read the
+flow-matching numbers as a verdict on those methods: they are designed for distributional transport, not
+clonal fate prediction, and §6 shows the two objectives can actively disagree.
 
 **Robustness to the inference method.** One reviewer predicted that different ligand–receptor inference
 methods would give different results. They do not. Priors from CellChat, CellPhoneDB and NATMI share only
@@ -336,10 +339,22 @@ Perturbations act in a PCA subspace, which limits the resolution of single-gene 
 death rates are estimated in advance from marker-gene scores rather than learned jointly, as CytoBridge
 and TIGON do; learning them would require a second network and a new objective, and we do not expect it to
 change the identifiability conclusion. Several comparisons rest on two seeds and should be treated as
-provisional. Finally, our WOT baseline scores 0.491 against a published 0.150 on a nominally similar task;
-we have not resolved this and flag it rather than quietly reporting the favourable number. Our
-preprocessing differs from the original and our benchmark is evidently easier, which also means our
-absolute numbers should not be compared across papers.
+provisional.
+
+Finally, our absolute scores are not comparable with published ones, and we want to be explicit about why.
+Our WOT baseline reaches PCC 0.491 where Yeo et al. report 0.150, and our PRESCIENT re-implementation
+reaches 0.475 where they report 0.347. The gap is in the evaluation, not the models. Yeo et al. evaluate on
+the held-out clone test split defined by Weinreb et al. and take the published WOT, PBA and FateID
+predictions rather than re-running them; we score every model, ours and the baselines alike, on the full set
+of 1,461 day-2 progenitors used by CC-Tempo v1, with the models trained on all time points. That benchmark
+is easier, and our figures sit on its scale: v1 reported around 0.50 on it, and we obtain 0.46 to 0.50 for
+every PRESCIENT-type model we run. The clearest evidence that the two protocols measure different things is
+that our weakest model (v2-mf-nogradR, AUROC 0.753) exceeds the AUROC of 0.692 published for PRESCIENT, and
+our best (0.818) exceeds the 0.771 that Yeo et al. estimate as an upper bound by using the smoothed held-out
+clonal data as the predictor. No model can beat a ceiling derived from the ground truth itself on the same
+measurement, so the measurements are not the same. We therefore make no claim against any published number.
+Every comparison in this paper is within a single pipeline, in which WOT scores 0.491 and our model 0.501 —
+a margin of 0.010, far smaller than a reader would infer from the published 0.150.
 
 **Outlook.** The natural extensions are a spatial neighbourhood field in place of the mean field, and
 optimal control, using the trained model to choose a sequence of media that maximises yield of a target

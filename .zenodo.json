@@ -23,5 +23,8 @@
     "Waddington landscape",
     "mean-field"
   ],
-  "_TODO": "Set 'license' (e.g. mit, cc-by-4.0) and 'related_identifiers' with the paper DOI once known. Delete this key before upload."
+  "license": "mit",
+  "version": "2.0.0",
+  "access_right": "open",
+  "_TODO": "Confirm the author list and the MIT grant with all co-authors before upload. Add 'related_identifiers' with the paper DOI once known. Delete this key before upload."
 }

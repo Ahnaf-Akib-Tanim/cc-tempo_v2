@@ -23,5 +23,9 @@ keywords:
   - cellular dynamics
   - Waddington landscape
   - mean-field
-# TODO before release: add `license:` (see docs/RELEASE_CHECKLIST.md), `version:`,
-# `date-released:`, and the `doi:` Zenodo issues. Add ORCIDs if the authors have them.
+license: MIT
+version: 2.0.0
+date-released: "2026-12-21"
+# TODO before release: confirm the author list and MIT grant with all co-authors
+# (MIT comes from pyproject.toml, declared in the first v2 commit), then add the
+# `doi:` Zenodo issues. Add ORCIDs if the authors have them.

@@ -193,6 +193,7 @@ ctrl_off, ctrl_shuffled, ctrl_random.
 | neural-tube obs columns unknown | `--prepare` prints them; fall back to marker annotation |
 | MSM operator vs MC disagree on real data | MC is the primary fate metric; the operator is used for landscape geometry, and agreement is reported |
 | authorship/ethics of revealing the v1 issue | disclose transparently in the response (drafted); it strengthens the revision |
+| our absolute PCC/AUROC far exceed published PRESCIENT/WOT figures | **Resolved 2026-12-21, not a bug.** Yeo et al. score on Weinreb's held-out clone test split and reuse Weinreb's precomputed WOT/PBA/FateID predictions; we score every model on all 1,461 day-2 progenitors (the CC-Tempo v1 benchmark, which v1 also scored at ~0.50). Proof the protocols differ: our *worst* model's AUROC (0.753) beats PRESCIENT's published 0.692, and our best (0.818) beats the 0.771 Yeo et al. derive from the clonal data as an upper bound. The paper now claims nothing against published numbers; WOT at 0.491 vs v2 at 0.501, same pipeline, is the only valid comparison. |
 
 ## 12. Run naming
 `work/<dataset>/runs/<preset>[_<tag>]_s<seed>`, e.g. `v2_meanfield_s0`, `prescient_hold4_s1`,
