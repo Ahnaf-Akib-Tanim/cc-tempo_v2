@@ -35,8 +35,10 @@ git status --short
 git ls-files | grep -E '^(raw|work)/' && echo "PROBLEM: result files are tracked"
 ```
 
-Note the open question recorded in TODO: 392 `work/` result files were committed to the
-`jonayed` branch earlier and have not been removed from history. A Zenodo archive snapshots
+Note the open question recorded in TODO: `work/` result files were committed to the `jonayed`
+branch earlier and removed from the working tree, but they remain in history. Verified
+2026-12-21: 393 such files were added across history and 431 objects under `work/` are still
+reachable (`git rev-list --all --objects -- 'work/*'`). A Zenodo archive snapshots
 the repository, so if those files should not be distributed, the history needs rewriting
 **before** the release, not after. Decide this explicitly rather than by default.
 
