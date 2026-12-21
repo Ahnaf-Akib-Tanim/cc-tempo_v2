@@ -114,6 +114,19 @@ every other model, confirming that the coupling must enter the drift and not mer
 - Indexes: Pearson, Spearman, AUROC, AUPRC, MAE, RMSE, fate deviation; Wasserstein-2, MMD, energy distance;
   cell-type composition L1/JS; KL divergence in bits; held-out time point and held-out condition
   generalisation. Statistics: seed-level tests and a progenitor-level paired bootstrap, Holm-corrected.
+- **Our absolute scores are higher than the published ones, and we flag this ourselves rather than let it
+  look like an advantage.** Our Waddington-OT run reaches a fate-bias correlation of 0.491 where Yeo et al.
+  (2021) report 0.150, and our PRESCIENT re-implementation reaches 0.475 where they report 0.347. The
+  difference is in the evaluation, not the models: Yeo et al. score on the held-out clone test split defined
+  by Weinreb et al. and reuse Weinreb's precomputed WOT, PBA and FateID predictions, whereas we score every
+  model, ours and the baselines alike, on the full set of 1,461 day-2 progenitors used by CC-Tempo v1, which
+  v1 also scored at about 0.50. That the two protocols measure different things can be shown directly: our
+  *weakest* model (AUROC 0.753) exceeds PRESCIENT's published AUROC of 0.692, and our best (0.818) exceeds
+  the 0.771 that Yeo et al. obtain by using the smoothed held-out clonal data itself as the predictor, which
+  they describe as an upper bound. No model can beat a ceiling derived from the ground truth on the same
+  measurement. We therefore make no claim against any published figure; every comparison in the paper is
+  within one pipeline, where Waddington-OT scores 0.491 against our 0.501 — a margin of 0.010, much smaller
+  than the published numbers would suggest (Discussion, "Limitations").
 
 ## Reviewer 2
 
