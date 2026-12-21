@@ -1,0 +1,27 @@
+{
+  "title": "CC-Tempo: a communication-aware, mean-field model of cellular dynamics",
+  "upload_type": "software",
+  "description": "Code, configurations and analysis scripts for CC-Tempo v2, a mean-field model of cellular dynamics in which each cell's potential landscape is tilted by the ligand field produced by the population. Includes the capacity-matched controls, the synthetic ground-truth benchmark, and the figure-building scripts.",
+  "creators": [
+    {
+      "name": "Jony, S. S. R.",
+      "affiliation": "Bangladesh University of Engineering and Technology"
+    },
+    {
+      "name": "Rahman, M. S.",
+      "affiliation": "Bangladesh University of Engineering and Technology"
+    },
+    {
+      "name": "Samee, M. A. H.",
+      "affiliation": "Baylor College of Medicine"
+    }
+  ],
+  "keywords": [
+    "single-cell",
+    "cell-cell communication",
+    "cellular dynamics",
+    "Waddington landscape",
+    "mean-field"
+  ],
+  "_TODO": "Set 'license' (e.g. mit, cc-by-4.0) and 'related_identifiers' with the paper DOI once known. Delete this key before upload."
+}

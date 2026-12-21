@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+title: "CC-Tempo: a communication-aware, mean-field model of cellular dynamics"
+message: "If you use this software, please cite both the software and the paper."
+type: software
+authors:
+  - family-names: Jony
+    given-names: S. S. R.
+    affiliation: "Bangladesh University of Engineering and Technology"
+  - family-names: Rahman
+    given-names: M. S.
+    affiliation: "Bangladesh University of Engineering and Technology"
+  - family-names: Samee
+    given-names: M. A. H.
+    affiliation: "Baylor College of Medicine"
+repository-code: "https://github.com/Ahnaf-Akib-Tanim/cc-tempo_v2"
+abstract: >-
+  A mean-field model of cellular dynamics in which the potential landscape
+  governing each cell is tilted by the ligand field produced by the whole
+  population, with capacity-matched controls for the communication mechanism.
+keywords:
+  - single-cell
+  - cell-cell communication
+  - cellular dynamics
+  - Waddington landscape
+  - mean-field
+# TODO before release: add `license:` (see docs/RELEASE_CHECKLIST.md), `version:`,
+# `date-released:`, and the `doi:` Zenodo issues. Add ORCIDs if the authors have them.

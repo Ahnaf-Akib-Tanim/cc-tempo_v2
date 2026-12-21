@@ -55,7 +55,7 @@ which means the distributional metrics used throughout this literature would sel
 ## 1. Introduction
 
 Waddington's landscape remains the dominant picture of differentiation: a cell rolls downhill through a
-potential whose valleys are stable cell types. The picture has recently been made quantitative — Cislo et
+potential whose valleys are stable cell types. The picture has recently been made quantitative: Cislo et
 al. (PNAS, 2025) infer a landscape directly from data with careful attention to when such an object is
 well defined. In parallel, a family of methods has learned cellular dynamics from time courses of
 single-cell RNA sequencing: Waddington-OT (Schiebinger et al., 2019) couples consecutive snapshots by
@@ -122,7 +122,7 @@ dynamics are of McKean–Vlasov type: the drift of one cell depends on the distr
 
 Two consequences follow immediately and both are tested below. First, a cell's trajectory depends on the
 company it keeps, so the same starting state can reach different fates in different populations. Second,
-an added ligand enters through e_k(t) and shifts the landscape without any retraining — the model can be
+an added ligand enters through e_k(t) and shifts the landscape without any retraining, so the model can be
 asked what happens in a culture condition it has never seen.
 
 The landscape is parameterised as U(x; s) = Φ(x) + U_c(x; s), with Φ a learned autonomous potential and
@@ -156,7 +156,7 @@ stating precisely: they do not predict the dose response badly, they have no mec
 represent one. The four-fold error gap understates a structural difference (Figure 3A).
 
 **The null is clean.** With feedback removed (β = 0) the true outcome is 0.506 at every dose. CC-Tempo
-predicts 0.584, 0.582, 0.580 — a spread of 0.004, i.e. flat (Figure 3B). The constant offset is a level
+predicts 0.584, 0.582, 0.580, a spread of 0.004, i.e. flat (Figure 3B). The constant offset is a level
 bias, not a spurious dose response. Knocking out the true channel changes fate bias by 0.009, the
 *smallest* of the six channels and ranked last in 6 of 6 runs (Figure 3C). The model does not invent a
 communication effect where none exists.
@@ -171,7 +171,7 @@ model having learned which channel is which. We return to this in §6.
 
 ---
 
-## 4. Communication improves fate prediction in haematopoiesis — and so does a random gene list
+## 4. Communication improves fate prediction in haematopoiesis, and so does a random gene list
 
 We next benchmarked on the Weinreb et al. (2020) in-vitro haematopoiesis data (131,000 cells; 1,461
 held-out barcoded progenitors with known clonal outcomes), predicting clonal fate bias by Monte Carlo
@@ -185,7 +185,7 @@ architecture costs more than the difference to PRESCIENT (ΔPCC vs signal-off +0
 comparison is an ablation of the mechanism rather than of model capacity.
 
 We note that an earlier formulation of CC-Tempo (v1), in which communication entered as an additive term
-U = net(x) + cc(y), scores 0.4558 ± 0.0144 — *below* the baseline it was reported to beat. The reason is
+U = net(x) + cc(y), scores 0.4558 ± 0.0144, *below* the baseline it was reported to beat. The reason is
 structural: because the two terms are additive, ∇ₓU is independent of the communication term entirely,
 so communication could not influence the dynamics. We report this as a correction.
 
@@ -203,7 +203,7 @@ result is unambiguous (Figure 4):
 | CC-Tempo v1 | 0.4558 ± 0.0144 (n=3) | −0.0208 | [−0.0282, −0.0137] |
 
 Replacing the curated ligand–receptor genes with randomly chosen genes costs nothing measurable. What the
-architecture exploits is the presence of a population-level, time-varying covariate — not the identity of
+architecture exploits is the presence of a population-level, time-varying covariate, not the identity of
 the molecules supplying it. Any paper reporting the top row without the second would be reporting a
 biological discovery that its own control contradicts.
 
@@ -214,7 +214,7 @@ verdict on those methods: they are designed for distributional transport, not cl
 
 **Robustness to the inference method.** One reviewer predicted that different ligand–receptor inference
 methods would give different results. They do not. Priors from CellChat, CellPhoneDB and NATMI share only
-about half their pairs with the consensus (Jaccard 0.33–0.35), yet score 0.4859, 0.4884 and 0.4887 — a
+about half their pairs with the consensus (Jaccard 0.33–0.35), yet score 0.4859, 0.4884 and 0.4887, a
 spread of 0.003, an order of magnitude smaller than the effect being measured. This is consistent with
 the controls: if the identity of the pairs does not matter, the method that selects them cannot either.
 
@@ -235,8 +235,9 @@ pairs, the correlation between predicted and observed shift is r = 0.78 for CC-T
 is right in 9 of 10. The *magnitude* is not: the model's mean absolute predicted shift is 0.308 against an
 observed 0.080, roughly four times too large. The model therefore orders and signs the medium effects
 well while systematically overstating them, and we report it as a calibration failure rather than
-burying it in the correlation. PRESCIENT reaches r = 0.06 with a mean predicted shift of 0.002 — against
-an observed 0.080, a structural zero rather than a poor estimate, exactly as in the simulated system.
+burying it in the correlation. PRESCIENT reaches r = 0.06 with a mean predicted shift of 0.002 against
+an observed 0.080. That is a structural zero rather than a poor estimate, exactly as in the
+simulated system.
 
 **Held-out media.** Retraining with one medium entirely removed and then predicting it, CC-Tempo retains
 r = 0.58 (EPO held out) and r = 0.73 (G-CSF held out), while PRESCIENT under the same protocol is
@@ -279,7 +280,7 @@ was driven by endogenous Hedgehog; knocking out the endogenous Shh channels does
 largest change at any day is 0.434 → 0.390 (day 8) and the sign flips at day 7. The drift comes from the
 drift field, not from population Hedgehog signalling. We report the hypothesis and its failure.
 
-**The two yardsticks disagree — and the field uses the wrong one.** Our most consequential observation
+**The two yardsticks disagree, and the field uses the wrong one.** Our most consequential observation
 is an endpoint conflict (Figure 5). A variant with the receptor-gradient path cut — so that the
 population signal can no longer steer a cell — is markedly *worse* at predicting fate (PCC 0.382 ± 0.039,
 against 0.501) and yet *better* at matching the held-out day-4 distribution (Wasserstein-1 6.944 against
@@ -310,8 +311,9 @@ identifiable per run. We think the reason is structural rather than a limitation
 In an unperturbed time course, every quantity that varies smoothly with population composition is
 collinear with every other. The model benefits from having *some* population-level covariate, and no
 amount of additional training data separates one such covariate from another, because the data contain no
-contrast that distinguishes them. Identification requires perturbation — actively changing one channel
-and observing the consequence — which means new experiments, not better inference. Our cytokine results
+contrast that distinguishes them. Identification requires perturbation: actively changing one
+channel and observing the consequence, which means new experiments rather than better
+inference. Our cytokine results
 are the exception that proves the rule: there the ligands are known because the experimenter added them,
 and there the model does respond correctly.
 
@@ -335,12 +337,12 @@ death rates are estimated in advance from marker-gene scores rather than learned
 and TIGON do; learning them would require a second network and a new objective, and we do not expect it to
 change the identifiability conclusion. Several comparisons rest on two seeds and should be treated as
 provisional. Finally, our WOT baseline scores 0.491 against a published 0.150 on a nominally similar task;
-we have not resolved this and flag it rather than quietly reporting the favourable number — our
+we have not resolved this and flag it rather than quietly reporting the favourable number. Our
 preprocessing differs from the original and our benchmark is evidently easier, which also means our
 absolute numbers should not be compared across papers.
 
 **Outlook.** The natural extensions are a spatial neighbourhood field in place of the mean field, and
-optimal control — using the trained model to choose a sequence of media that maximises yield of a target
+optimal control, using the trained model to choose a sequence of media that maximises yield of a target
 fate. The second is the application where a forward model that cannot identify mechanism is nevertheless
 useful.
 
