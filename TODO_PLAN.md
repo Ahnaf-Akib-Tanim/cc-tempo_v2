@@ -259,6 +259,13 @@ statistically sound and is what the reviewers asked for ("more evaluation indexe
       all of `work/weinreb/runs/` is 20 MB). Fetch `data.pt` from the Kaggle output or re-run the prep
       stage locally, then start the app locally before touching Hugging Face.
 - [x] 7.2 `python scripts/12_make_report.py --root .` → `results/RESULTS_REPORT.md` (all tables).
+- [x] 7.2c Audited every headline number in `paper/manuscript_v2.md` against the result CSVs and turned
+      the audit into `scripts/14_check_manuscript_numbers.py` (**84/84 pass**, exit 0). One real error
+      found and fixed: the baselines were reported as 4, 4 and 3 seeds, but WOT and OT-CFM each have a
+      fourth row whose condition is `interp_t4.0` and which carries no fate metrics, so all three have
+      three usable seeds. Everything else matched, including the cytokine calibration figures. Note that
+      the manuscript's synthetic "MAE" is the `fate_mean_err` column (mean per-progenitor error), not
+      |mean_pred − mean_true|; the two differ for the coupled models and the script checks the former.
 - [x] 7.2b Figures: `python scripts/13_make_figures.py` -> `paper/figures/` (PNG 300 dpi + vector PDF),
       captions drafted in `paper/figures/CAPTIONS.md`. Built fig2 (ligands redirect fate), fig3 (synthetic
       ground truth), fig4 (capacity controls), fig5 (endpoint conflict), fig6 (neural tube). Every panel

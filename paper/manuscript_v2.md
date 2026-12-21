@@ -416,8 +416,8 @@ count; `v2_local` uses each cell's own ligand expression rather than the populat
 cuts the gradient path through the receptor read-out. All share the architecture, capacity, data and
 training schedule of the full model.
 
-**Baselines.** PRESCIENT (ten seeds), Waddington-OT (4 seeds), OT-CFM (4) and OT-CFM-SDE (3), and
-CC-Tempo v1 (3), each at their published settings.
+**Baselines.** PRESCIENT (ten seeds), Waddington-OT (three), OT-CFM (three) and OT-CFM-SDE (three), and
+CC-Tempo v1 (three), each at their published settings.
 
 **Software and hardware.** PyTorch; training on Kaggle 2× Tesla T4. The full set of runs reported here is
 approximately 30 GPU-hours. Code, configurations and the exact commands for each experiment stage are in
