@@ -67,7 +67,10 @@ def tidy(ax, grid="y"):
 def save(fig, out, name):
     os.makedirs(out, exist_ok=True)
     for ext in ("png", "pdf"):
-        fig.savefig(os.path.join(out, f"{name}.{ext}"))
+        # PDFs otherwise embed a CreationDate, so a rebuild shows as a diff in git even when
+        # nothing changed. Suppressing it makes the whole figure set byte-reproducible.
+        meta = {"CreationDate": None} if ext == "pdf" else None
+        fig.savefig(os.path.join(out, f"{name}.{ext}"), metadata=meta)
     plt.close(fig)
     print(f"  wrote {name}.png / .pdf")
 

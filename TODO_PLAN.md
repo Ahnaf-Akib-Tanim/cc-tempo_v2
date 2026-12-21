@@ -20,7 +20,12 @@ statistically sound and is what the reviewers asked for ("more evaluation indexe
 - [x] 0.3 How every Kaggle step works: set `STAGE` in cell 2 → **Save Version → Save & Run All (Commit)** →
       wait (browser can be closed) → download `cct_outputs.zip` from the version's Output → send it to me.
       For the next stage, **+ Add Input → Your Work → latest version of this notebook**, change `STAGE`, and run again.
-- [ ] 0.4 Locally (optional): `pip install -e .[dev]` then `pytest -q tests` (CPU, about 30 s).
+- [x] 0.4 Locally: `pip install -e .[dev]` then `pytest -q tests`. **8 passed in 23 s** (verified
+      2026-12-21 in a clean venv: Python 3.13.14, torch 2.16.0+cpu, scikit-learn 1.10.0, numpy 2.5.5).
+      Confirmed the `[dev]` extra alone is enough: POT is not needed because `sinkhorn.py` falls back to
+      a pure-torch implementation when geomloss is absent. Only warning is a sklearn FutureWarning that
+      `LogisticRegression(C=...)` is deprecated in favour of `alpha=1/C` (removal in 1.14) — harmless
+      now, but worth changing before it breaks.
 - [x] 0.5 After you change code locally (or I do): `git add -A && git commit -m "..." && git push`.
       The notebook always pulls the latest code.
 
@@ -247,13 +252,20 @@ statistically sound and is what the reviewers asked for ("more evaluation indexe
 
 ## Phase 7: tool + paper (laptop)
 - [ ] 7.1 Web tool: create a Hugging Face Space (Gradio, CPU). Upload `app/`, `cctempo/`, `configs/`,
-      `app/requirements.txt`, one trained run folder plus its `data.pt` and classifier. Steps are in docs/USER_GUIDE.md.
+      `app/requirements.txt`, one trained run folder plus its `data.pt` and classifier. Steps are in
+      docs/USER_GUIDE.md and docs/RELEASE_CHECKLIST.md §4. **Blocked, checked 2026-12-21:** `data.pt`
+      does not exist on this machine — it is built by stage A on Kaggle and was never fetched back, and
+      `cctempo/api.py` cannot start the app without it. Size is not the issue (a run folder is 524 KB,
+      all of `work/weinreb/runs/` is 20 MB). Fetch `data.pt` from the Kaggle output or re-run the prep
+      stage locally, then start the app locally before touching Hugging Face.
 - [x] 7.2 `python scripts/12_make_report.py --root .` → `results/RESULTS_REPORT.md` (all tables).
 - [x] 7.2b Figures: `python scripts/13_make_figures.py` -> `paper/figures/` (PNG 300 dpi + vector PDF),
       captions drafted in `paper/figures/CAPTIONS.md`. Built fig2 (ligands redirect fate), fig3 (synthetic
       ground truth), fig4 (capacity controls), fig5 (endpoint conflict), fig6 (neural tube). Every panel
-      is drawn from a CSV under `work/*/results/`, so a re-run regenerates them. STILL MISSING, because
-      they are drawn artwork and not plots: Fig. 1 concept schematic and the model schematic.
+      is drawn from a CSV under `work/*/results/`, so a re-run regenerates them. Fig. 1 (concept) and the
+      model schematic are also done: both are drawn with matplotlib by the same script, so the whole figure
+      set rebuilds from one command. Fig. 1's percentages come from the measured results, not from
+      illustration.
 - [ ] 7.3 Rewrite the manuscript following `paper/revised_manuscript_outline.md`. Methods go to Methods,
       R/CLI commands go to Supplementary, and the derivations come from docs/DERIVATIONS.md.
 - [x] 7.4 Fill the numbers into `paper/response_to_reviewers_draft.md`. Done 2026-12-21. The five

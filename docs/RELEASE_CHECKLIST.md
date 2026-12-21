@@ -83,19 +83,33 @@ gh release create v2.0.0 --title "CC-Tempo v2.0.0" --notes-file docs/RELEASE_NOT
 
 The app already exists at `app/app.py` (Gradio, CPU) with `app/requirements.txt`.
 
-What the Space needs that the repo does not yet contain: a trained run folder plus its
-`data.pt` and classifier. These live under `work/`, which is deliberately not in git, so they
-must be uploaded to the Space directly. Check their size first — Spaces have a free-tier
-limit and model checkpoints are the usual thing that breaks it.
+What the Space needs that the repo does not contain: a trained run folder plus the
+preprocessed dataset the app loads and the fate classifier.
+
+**Checked 2026-12-21, and this is a blocker.** The run folder is small — `work/weinreb/runs/`
+is 20 MB in total, and a single run such as `v2_meanfield_s0` is 524 KB, so size is not the
+problem. The problem is that **`data.pt` does not exist anywhere on this machine.** It is
+built by stage A on Kaggle and was never fetched back; `work/` holds only the LIANA priors,
+the clone matrix, the result CSVs and the run checkpoints. `cctempo/api.py` loads it through
+`load_dataset` → `load_data(P(cfg, "data_pt", root))`, and the classifier is rebuilt from that
+dataset by `classifier_for`, so without it the app cannot start at all.
+
+So before the Space can be built, someone has to either fetch `data.pt` from the Kaggle output
+or re-run the preparation stage locally. Check its size when it arrives: the preprocessed
+Weinreb matrix is the one asset likely to approach the free-tier limit, and the 20 MB of
+checkpoints will not.
 
 ```bash
-du -sh work/weinreb/runs/v2_meanfield_s0 work/weinreb/data.pt   # check before uploading
+# verify the app's three requirements are present before uploading anything
+ls -lh work/weinreb/data.pt                      # MISSING as of 2026-12-21 — see above
+du -sh work/weinreb/runs/v2_meanfield_s0         # 524 KB
+MODEL_RUNS=work/weinreb/runs CCT_ROOT=. python app/app.py   # must start locally first
 pip install huggingface_hub
 huggingface-cli login                                            # needs the author's token
 huggingface-cli repo create cc-tempo --type space --space_sdk gradio
 git clone https://huggingface.co/spaces/<user>/cc-tempo hf-space
 # copy app/app.py as app.py at the Space root, plus cctempo/, configs/, requirements.txt,
-# and the one run folder with its data.pt and classifier
+# the one run folder, and data.pt at the path configs/base.yaml's data_pt resolves to
 cd hf-space && git add -A && git commit -m "CC-Tempo demo" && git push
 ```
 
