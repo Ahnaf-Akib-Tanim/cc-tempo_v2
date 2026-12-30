@@ -6,7 +6,7 @@ person to run it. Only the local metadata groundwork in section 0 has been done.
 
 ---
 
-## 0. Confirm the licence — still needs a human yes
+## 0. Confirm the licence — wording settled, the MIT grant still needs the co-authors
 
 A `LICENSE` file is now present at the repo root: **MIT**, copyright "The CC-Tempo authors".
 This was not a fresh choice. `pyproject.toml` has declared `license = { text = "MIT" }` since
@@ -15,17 +15,16 @@ already telling users it was MIT while having no licence text to back it. Adding
 makes the repository consistent with its own metadata. `CITATION.cff` and `.zenodo.json` now
 record MIT and version 2.0.0 to match.
 
-Two things still need a person, and both must be settled before the release:
+**The copyright line is settled.** Confirmed 2026-12-31: "The CC-Tempo authors" is the wording
+the authors want, rather than an enumerated list. No change needed to `LICENSE`. This avoids
+the problem that `CITATION.cff` names Jony, M. S. Rahman and Samee — the paper's authors —
+while the first v2 commit came from a fourth GitHub account.
 
-1. **All co-authors agree to MIT.** A declaration by one collaborator in a packaging file is
-   not the same as the group's decision, and BUET and Baylor may each have policies on
-   software their staff and students release. An MIT grant on a published version cannot be
-   withdrawn afterwards.
-2. **The copyright line names the right people.** It currently reads "The CC-Tempo authors"
-   rather than a list. `CITATION.cff` names Jony, M. S. Rahman and Samee — the paper's
-   authors — but the first v2 commit came from a fourth GitHub account, and guessing a legal
-   name from a handle is not something to do in a licence file. Either confirm the collective
-   form is acceptable or replace it with the agreed list of copyright holders.
+**One thing still needs a person before the release: all co-authors agreeing to MIT.** A
+declaration by one collaborator in a packaging file is not the same as the group's decision,
+and BUET and Baylor may each have policies on software their staff and students release. An
+MIT grant on a published version cannot be withdrawn afterwards, so get the agreement on the
+record before tagging anything.
 
 The data are already public under their own terms and are not affected by this choice.
 
