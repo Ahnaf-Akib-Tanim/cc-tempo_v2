@@ -273,8 +273,14 @@ statistically sound and is what the reviewers asked for ("more evaluation indexe
       model schematic are also done: both are drawn with matplotlib by the same script, so the whole figure
       set rebuilds from one command. Fig. 1's percentages come from the measured results, not from
       illustration.
-- [ ] 7.3 Rewrite the manuscript following `paper/revised_manuscript_outline.md`. Methods go to Methods,
-      R/CLI commands go to Supplementary, and the derivations come from docs/DERIVATIONS.md.
+- [ ] 7.3 Rewrite the manuscript. **Draft written 2026-12-21: `paper/manuscript_v2.md`** (~4,600 words,
+      Methods in Methods, derivations from docs/DERIVATIONS.md, all numbers verified by
+      `scripts/14_check_manuscript_numbers.py`). Note it does *not* follow
+      `paper/revised_manuscript_outline.md`, which predates the reframe and promises claims the controls
+      do not support; treat that outline as superseded. Two things block finalising: the co-authors must
+      choose Option A (the draft's framing, flagged in its header) or Option B, and the draft needs their
+      review — in particular the correction that CC-Tempo v1 scores below the baseline it was published
+      as beating.
 - [x] 7.4 Fill the numbers into `paper/response_to_reviewers_draft.md`. Done 2026-12-21. The five
       remaining `[[...]]` all need something external: a GitHub/Zenodo URL, a Hugging Face URL, a booked
       proofread, a supplementary note number, and one control-gene-corrected growth score not yet run.
