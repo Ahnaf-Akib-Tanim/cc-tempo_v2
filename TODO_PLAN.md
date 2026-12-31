@@ -248,8 +248,12 @@ statistically sound and is what the reviewers asked for ("more evaluation indexe
       distribution metrics as the primary endpoint - cf. 5.2c, where v2 won on W1, and 3.4/4.5/6.1, where
       the gene controls match v2 on fate PCC.
 - [ ] 6.2 Optional: official PRESCIENT package run (`cctempo/baselines/prescient_official.py`).
-      Feasibility being checked 2027-01-01: the PyPI package pins **torch 1.4.0** with pykeops 1.3 and
-      geomloss 0.2.3, none of which Kaggle's image can provide, so a faithful run may not be possible.
+      **Feasible, verified 2027-01-01.** The torch 1.4.0 pin is from the old 0.0.x releases; prescient
+      0.1.0 wants torch>=1.5 and runs on torch 2.16. pykeops is not needed (geomloss falls back to its
+      tensorized backend). Driver: `scripts/16_prescient_official.py`, Kaggle stage **`PO`** (GPU).
+      Fixed two crashes on the way: `export_prescient` wrote real times where PRESCIENT needs integer
+      time indices, and its `load_data` uses `torch.load` without `weights_only=False`, which torch
+      >= 2.6 refuses, so the driver supplies its own `init_task` and leaves their training loop alone.
 - [ ] 6.3 Reviewer 2 Q4: control-gene-corrected growth score. `cctempo/growth.py` promised a 'scanpy'
       scoring in its docstring but never implemented one; now implemented as `control_corrected_score`,
       with `growth_rates(scoring="scanpy")` requiring `X_all`/`genes_all` because the control genes must
