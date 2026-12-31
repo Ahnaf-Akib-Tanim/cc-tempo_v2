@@ -248,6 +248,14 @@ statistically sound and is what the reviewers asked for ("more evaluation indexe
       distribution metrics as the primary endpoint - cf. 5.2c, where v2 won on W1, and 3.4/4.5/6.1, where
       the gene controls match v2 on fate PCC.
 - [ ] 6.2 Optional: official PRESCIENT package run (`cctempo/baselines/prescient_official.py`).
+      Feasibility being checked 2027-01-01: the PyPI package pins **torch 1.4.0** with pykeops 1.3 and
+      geomloss 0.2.3, none of which Kaggle's image can provide, so a faithful run may not be possible.
+- [ ] 6.3 Reviewer 2 Q4: control-gene-corrected growth score. `cctempo/growth.py` promised a 'scanpy'
+      scoring in its docstring but never implemented one; now implemented as `control_corrected_score`,
+      with `growth_rates(scoring="scanpy")` requiring `X_all`/`genes_all` because the control genes must
+      come from the whole transcriptome. Comparison script: `scripts/15_growth_control.py`, wired as
+      Kaggle stage **`GC`** (CPU, 5-10 min, needs the stage-A h5ad attached). Retraining only follows if
+      the growth weights actually differ.
 - [x] 6.3 Optional: more seeds for the two headline models (tier3).
 
 ## Phase 7: tool + paper (laptop)
