@@ -68,14 +68,19 @@ def main():
     Xm = _dense(adata[:, genes].X).astype(np.float32)
     mu, sd = Xm.mean(0), Xm.std(0)
     sd[sd == 0] = 1.0
-    Xs = np.clip((Xm - mu) / sd, -10.0, 10.0)
+    Xs = np.clip((Xm - mu) / sd, -10.0, 10.0, out=Xm)   # reuse Xm's buffer
+    del Xm
     rng = np.random.default_rng(0)
     fit = rng.choice(Xs.shape[0], min(60000, Xs.shape[0]), replace=False)
     Z = PCA(n_components=pc["n_pcs"], random_state=0).fit(Xs[fit]).transform(Xs).astype(np.float32)
+    del Xs
     emb = Z[:, :min(30, pc["n_pcs"])]
 
-    X_all = _dense(adata.X)
-    Xg_b, Xg_d = X_all[:, bi_all], X_all[:, di_all]
+    # Keep the full matrix sparse. Densifying it is 13 GB in float32 and got the Kaggle worker
+    # OOM-killed (exit 137); only the ~160 cell-cycle and apoptosis columns are materialised.
+    X_all = adata.X
+    Xg_b, Xg_d = _dense(X_all[:, bi_all]), _dense(X_all[:, di_all])
+    print(f"[memory] full matrix kept sparse; densified {Xg_b.shape[1] + Xg_d.shape[1]} columns")
 
     # Published scoring.
     z_b_raw, z_d_raw = zscore_score(Xg_b, range(len(bi_all))), zscore_score(Xg_d, range(len(di_all)))

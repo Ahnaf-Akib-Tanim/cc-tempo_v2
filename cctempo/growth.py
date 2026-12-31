@@ -32,8 +32,11 @@ def control_corrected_score(X, gene_idx, n_bins=25, ctrl_size=50, seed=0):
     it answers the worry that averaging z-scores could be driven by how highly expressed the
     cell-cycle genes happen to be.
     """
-    X = np.asarray(X, dtype=np.float64)
-    means = X.mean(0)
+    # Never densify the whole matrix: the Weinreb log matrix is 130,887 x 25,289, which is 13 GB
+    # dense in float32 and 26 GB in float64, and casting it was enough to get the Kaggle worker
+    # OOM-killed. Gene means come straight from the sparse matrix and only the target and control
+    # columns are ever materialised.
+    means = np.asarray(X.mean(0)).ravel()
     order = np.argsort(means, kind="stable")
     # Rank-based bins, as scanpy does, so each bin holds a comparable number of genes.
     ranks = np.empty(len(means), dtype=np.int64)
@@ -51,9 +54,14 @@ def control_corrected_score(X, gene_idx, n_bins=25, ctrl_size=50, seed=0):
             continue
         take = rng.choice(pool, min(ctrl_size, len(pool)), replace=False)
         control.update(int(c) for c in take)
+    def col_mean(cols):
+        sub = X[:, cols]
+        sub = sub.toarray() if hasattr(sub, "toarray") else np.asarray(sub)
+        return sub.astype(np.float64, copy=False).mean(1)
+
     if not control:                      # degenerate: every gene of the bin is in the set
-        return X[:, gene_idx].mean(1)
-    return X[:, gene_idx].mean(1) - X[:, sorted(control)].mean(1)
+        return col_mean(gene_idx)
+    return col_mean(gene_idx) - col_mean(sorted(control))
 
 
 def knn_smooth(score, emb, k=15, a=0.5, n_iter=20):
