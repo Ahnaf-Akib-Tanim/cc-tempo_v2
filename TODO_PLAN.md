@@ -247,13 +247,22 @@ statistically sound and is what the reviewers asked for ("more evaluation indexe
       identity) demonstrably earns its place, and it is worth a figure. Note it cuts against reading the
       distribution metrics as the primary endpoint - cf. 5.2c, where v2 won on W1, and 3.4/4.5/6.1, where
       the gene controls match v2 on fate PCC.
-- [ ] 6.2 Optional: official PRESCIENT package run (`cctempo/baselines/prescient_official.py`).
+- [x] 6.2 Official PRESCIENT package run. **Done 2027-01-01** (Kaggle stage `PO`, 3 seeds, 2,500 epochs).
       **Feasible, verified 2027-01-01.** The torch 1.4.0 pin is from the old 0.0.x releases; prescient
       0.1.0 wants torch>=1.5 and runs on torch 2.16. pykeops is not needed (geomloss falls back to its
       tensorized backend). Driver: `scripts/16_prescient_official.py`, Kaggle stage **`PO`** (GPU).
-      Fixed two crashes on the way: `export_prescient` wrote real times where PRESCIENT needs integer
-      time indices, and its `load_data` uses `torch.load` without `weights_only=False`, which torch
-      >= 2.6 refuses, so the driver supplies its own `init_task` and leaves their training loop alone.
+      Fixed three crashes on the way: `export_prescient` wrote real times where PRESCIENT needs integer
+      time indices; its `load_data` uses `torch.load` without `weights_only=False`, which torch >= 2.6
+      refuses, so the driver supplies its own `init_task` and leaves their training loop alone; and the
+      adapter's `step` did not re-enable grad, so PRESCIENT's autograd-based drift died inside
+      `mc_fate_counts`, which is `@torch.no_grad`.
+      **Result: PCC 0.375 +/- 0.014, AUROC 0.731 +/- 0.021** against our re-implementation's 0.475 /
+      0.802 on identical data and evaluation. This revised the paper's own explanation of why our
+      absolute scores exceed the published ones: the easier benchmark accounts for only 0.028 of the
+      gap (published 0.347 -> official package 0.375), and the remaining 0.100 is our re-implementation
+      being a stronger model than the original. The autonomous baseline is now called PRESCIENT-*style*,
+      the official package is reported alongside it, and the AUROC-ceiling argument was dropped because
+      the official package on our benchmark (0.731) stays below Yeo et al.'s 0.771.
 - [ ] 6.3 Reviewer 2 Q4: control-gene-corrected growth score. `cctempo/growth.py` promised a 'scanpy'
       scoring in its docstring but never implemented one; now implemented as `control_corrected_score`,
       with `growth_rates(scoring="scanpy")` requiring `X_all`/`genes_all` because the control genes must

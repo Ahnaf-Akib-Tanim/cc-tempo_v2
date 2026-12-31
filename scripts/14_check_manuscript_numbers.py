@@ -105,6 +105,21 @@ def weinreb(root):
     for r in csv.DictReader(open(os.path.join(root, "work/weinreb/results/baselines_long.csv"))):
         if r["mc_pcc"]:
             g2[r["model"]].append(f(r["mc_pcc"]))
+    # The official PRESCIENT package, trained on our data and scored by our pipeline (stage PO).
+    off = list(csv.DictReader(open(os.path.join(root, "work/weinreb/results/prescient_official_long.csv"))))
+    op = [f(r["mc_pcc"]) for r in off]
+    oa = [f(r["mc_auroc"]) for r in off]
+    check("official PRESCIENT PCC", st.mean(op), 0.375, 5e-4)
+    check("official PRESCIENT PCC sd", st.stdev(op), 0.014, 5e-4)
+    check("official PRESCIENT AUROC", st.mean(oa), 0.731, 5e-4)
+    check("official PRESCIENT AUROC sd", st.stdev(oa), 0.021, 5e-4)
+    check("official PRESCIENT seeds", len(op), 3, 0)
+    # The two claims the Discussion rests on: the benchmark explains 0.028, the implementation 0.100.
+    check("benchmark effect (0.347 published -> official on ours)", st.mean(op) - 0.347, 0.028, 1e-3)
+    check("implementation effect (official -> our re-implementation)",
+          g("prescient", "mc_pcc", "mean") - st.mean(op), 0.100, 1e-3)
+    check("official PRESCIENT stays below Yeo's 0.771 AUROC ceiling", 0.771 - st.mean(oa), 0.040, 1e-3)
+
     for model, mean, sd in [("WOT", 0.491, 0.007), ("OT-CFM", 0.275, 0.030),
                             ("OT-CFM-SDE", 0.310, 0.012)]:
         check(f"baseline PCC {model}", st.mean(g2[model]), mean, 5e-4)

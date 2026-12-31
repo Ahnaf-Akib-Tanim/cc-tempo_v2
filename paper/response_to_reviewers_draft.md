@@ -110,23 +110,35 @@ every other model, confirming that the coupling must enter the drift and not mer
   across media (Weinreb 2020, Exp. 3), (iii) in vitro neural tube time course (Maizels et al. 2024; the
   system recently modelled by Cislo et al., PNAS 2025), (iv) a synthetic system with known communication.
 - Methods: PRESCIENT, CC-Tempo v1, Waddington-OT, OT conditional flow matching (ODE and SDE)
-  (the official PRESCIENT package and CellRank 2 were not run; we state this as a limitation).
+  (the official PRESCIENT package has now been run, see the next point; CellRank 2 was not, and we state
+  that as a limitation).
 - Indexes: Pearson, Spearman, AUROC, AUPRC, MAE, RMSE, fate deviation; Wasserstein-2, MMD, energy distance;
   cell-type composition L1/JS; KL divergence in bits; held-out time point and held-out condition
   generalisation. Statistics: seed-level tests and a progenitor-level paired bootstrap, Holm-corrected.
-- **Our absolute scores are higher than the published ones, and we flag this ourselves rather than let it
-  look like an advantage.** Our Waddington-OT run reaches a fate-bias correlation of 0.491 where Yeo et al.
-  (2021) report 0.150, and our PRESCIENT re-implementation reaches 0.475 where they report 0.347. The
-  difference is in the evaluation, not the models: Yeo et al. score on the held-out clone test split defined
-  by Weinreb et al. and reuse Weinreb's precomputed WOT, PBA and FateID predictions, whereas we score every
-  model, ours and the baselines alike, on the full set of 1,461 day-2 progenitors used by CC-Tempo v1, which
-  v1 also scored at about 0.50. That the two protocols measure different things can be shown directly: our
-  *weakest* model (AUROC 0.753) exceeds PRESCIENT's published AUROC of 0.692, and our best (0.818) exceeds
-  the 0.771 that Yeo et al. obtain by using the smoothed held-out clonal data itself as the predictor, which
-  they describe as an upper bound. No model can beat a ceiling derived from the ground truth on the same
-  measurement. We therefore make no claim against any published figure; every comparison in the paper is
-  within one pipeline, where Waddington-OT scores 0.491 against our 0.501 — a margin of 0.010, much smaller
-  than the published numbers would suggest (Discussion, "Limitations").
+- **We ran the official PRESCIENT package, and it changed our own account of why our numbers are high.**
+  Our absolute scores sit above the published ones (our Waddington-OT reaches 0.491 where Yeo et al. report
+  0.150; our PRESCIENT-style baseline reaches 0.475 where they report 0.347), and we first attributed this
+  to the evaluation: we score on all 1,461 day-2 progenitors used by CC-Tempo v1, whereas Yeo et al. use
+  Weinreb's held-out clone split and reuse Weinreb's precomputed WOT, PBA and FateID predictions. To test
+  that, we trained the official package (v0.1.0) on our data and scored it through our own pipeline, so that
+  only the model differs:
+
+  | | fate-bias PCC | AUROC |
+  |---|---|---|
+  | PRESCIENT as published (their split) | 0.347 +/- 0.029 | 0.692 |
+  | PRESCIENT official package, our benchmark | 0.375 +/- 0.014 | 0.731 +/- 0.021 |
+  | our re-implementation, our benchmark | 0.475 +/- 0.015 | 0.802 |
+  | Yeo et al.'s clonal-data upper bound | 0.487 | 0.771 |
+
+  The benchmark accounts for only 0.028 of the difference; the remaining 0.100 lies between the official
+  package and our re-implementation of it, on identical data with an identical evaluation. We have corrected
+  the manuscript accordingly: the autonomous baseline is now described as PRESCIENT-*style* rather than
+  PRESCIENT, the official package is reported alongside it, and we no longer argue from our models exceeding
+  Yeo et al.'s 0.771 AUROC ceiling, because the official package on the same benchmark (0.731) does not. The
+  practical consequence is that our headline comparison is against a baseline stronger than published
+  PRESCIENT, which makes it conservative rather than flattering. We make no claim against any published
+  figure; every comparison is within one pipeline, where Waddington-OT scores 0.491 against our 0.501, a
+  margin of 0.010 (Discussion, "Limitations").
 
 ## Reviewer 2
 

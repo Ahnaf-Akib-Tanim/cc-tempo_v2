@@ -208,7 +208,11 @@ the molecules supplying it. Any paper reporting the top row without the second w
 biological discovery that its own control contradicts.
 
 **Other baselines.** Waddington-OT reaches 0.491 ± 0.007 and the flow-matching baselines considerably
-less (OT-CFM 0.275 ± 0.030; OT-CFM-SDE 0.310 ± 0.012). Waddington-OT is thus the strongest competitor here,
+less (OT-CFM 0.275 ± 0.030; OT-CFM-SDE 0.310 ± 0.012). The official PRESCIENT package (v0.1.0), trained on
+our data and scored through the same pipeline, reaches 0.375 ± 0.014 — a full 0.100 below our
+re-implementation of the same method. We report both, and in the Discussion we take the position that this
+makes our autonomous baseline a PRESCIENT-*style* model rather than PRESCIENT, and our headline comparison
+correspondingly conservative. Waddington-OT is thus the strongest competitor here,
 only 0.010 behind our model, and a reader who knows the 0.150 reported for it by Yeo et al. (2021) should
 not expect that figure to reproduce: that number comes from a different evaluation split, and our absolute
 scores are not comparable with published ones for reasons we set out in the Discussion. We do not read the
@@ -347,20 +351,32 @@ than claim the choice is immaterial, and a model retrained on the corrected rate
 that the fate results themselves are unaffected. Several comparisons rest on two seeds and should be treated as
 provisional.
 
-Finally, our absolute scores are not comparable with published ones, and we want to be explicit about why.
-Our WOT baseline reaches PCC 0.491 where Yeo et al. report 0.150, and our PRESCIENT re-implementation
-reaches 0.475 where they report 0.347. The gap is in the evaluation, not the models. Yeo et al. evaluate on
-the held-out clone test split defined by Weinreb et al. and take the published WOT, PBA and FateID
-predictions rather than re-running them; we score every model, ours and the baselines alike, on the full set
-of 1,461 day-2 progenitors used by CC-Tempo v1, with the models trained on all time points. That benchmark
-is easier, and our figures sit on its scale: v1 reported around 0.50 on it, and we obtain 0.46 to 0.50 for
-every PRESCIENT-type model we run. The clearest evidence that the two protocols measure different things is
-that our weakest model (v2-mf-nogradR, AUROC 0.753) exceeds the AUROC of 0.692 published for PRESCIENT, and
-our best (0.818) exceeds the 0.771 that Yeo et al. estimate as an upper bound by using the smoothed held-out
-clonal data as the predictor. No model can beat a ceiling derived from the ground truth itself on the same
-measurement, so the measurements are not the same. We therefore make no claim against any published number.
-Every comparison in this paper is within a single pipeline, in which WOT scores 0.491 and our model 0.501 —
-a margin of 0.010, far smaller than a reader would infer from the published 0.150.
+Finally, our absolute scores are not comparable with published ones, and the reason is mostly our own
+implementations rather than the benchmark. To separate the two we ran the official PRESCIENT package
+(v0.1.0) on our data and scored it through our own fate pipeline, so that only the model differs:
+
+| | fate-bias PCC | AUROC |
+|---|---|---|
+| PRESCIENT as published, on Weinreb's held-out clone split | 0.347 ± 0.029 | 0.692 |
+| PRESCIENT, official package, on our benchmark | 0.375 ± 0.014 | 0.731 ± 0.021 |
+| PRESCIENT-style baseline, our re-implementation, our benchmark | 0.475 ± 0.015 | 0.802 |
+| Yeo et al.'s upper bound from the smoothed held-out clonal data | 0.487 | 0.771 |
+
+Running the published code on our progenitor set moves PCC by only 0.028 and AUROC by 0.039, so the easier
+benchmark accounts for a small part of the difference. The remaining 0.100 in PCC lies between the official
+package and our re-implementation of it, on identical data with an identical evaluation. Our re-implementation
+follows PRESCIENT's potential-gradient architecture and training loop but differs in gene selection, the
+proliferation estimate, the Sinkhorn solver and the use of best-validation selection, and one or more of
+those makes it a stronger model than the original. We therefore call it a PRESCIENT-style baseline rather
+than PRESCIENT, and report the official package alongside it.
+
+Two consequences follow, and both cut against us. First, the AUROC argument is weaker than it looks: the
+official package on our benchmark (0.731) stays below the 0.771 that Yeo et al. derive from the clonal data,
+and only our own implementations exceed it, so that ceiling does not by itself prove the protocols measure
+different things. Second, the headline comparison is against a baseline stronger than published PRESCIENT,
+which makes it more conservative, not less. We make no claim against any published number. Every comparison
+in this paper is within a single pipeline, in which Waddington-OT scores 0.491 and our model 0.501 — a
+margin of 0.010, far smaller than a reader would infer from the 0.150 published for WOT.
 
 **Outlook.** The natural extensions are a spatial neighbourhood field in place of the mean field, and
 optimal control, using the trained model to choose a sequence of media that maximises yield of a target
@@ -422,8 +438,13 @@ count; `v2_local` uses each cell's own ligand expression rather than the populat
 cuts the gradient path through the receptor read-out. All share the architecture, capacity, data and
 training schedule of the full model.
 
-**Baselines.** PRESCIENT (ten seeds), Waddington-OT (three), OT-CFM (three) and OT-CFM-SDE (three), and
-CC-Tempo v1 (three), each at their published settings.
+**Baselines.** Our PRESCIENT-style re-implementation (ten seeds), Waddington-OT (three), OT-CFM (three)
+and OT-CFM-SDE (three), and CC-Tempo v1 (three), each at their published settings. We additionally ran the
+official PRESCIENT package v0.1.0 (three seeds, 2,500 epochs, two layers of 400 units, the settings its
+paper reports), exporting our data to its format and scoring the trained model through our own fate
+pipeline, so the only difference from our re-implementation is the model itself. Unlike that paper we
+evaluate the final epoch rather than an ensemble of the last five saved epochs, which makes our figure for
+it slightly noisier rather than better.
 
 **Software and hardware.** PyTorch; training on Kaggle 2× Tesla T4. The full set of runs reported here is
 approximately 30 GPU-hours. Code, configurations and the exact commands for each experiment stage are in
