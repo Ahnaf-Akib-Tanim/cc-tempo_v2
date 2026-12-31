@@ -140,8 +140,29 @@ every other model, confirming that the coupling must enter the drift and not mer
    would scale as Δt² and the scheme would not converge to the SDE. We added this explanation.
 4. *Mean of z-scores for birth/death.* Z-scoring puts every gene on the same scale, so a few highly
    expressed genes cannot dominate. This is the standard module-score construction (Seurat
-   AddModuleScore, scanpy score_genes) used by PRESCIENT. A control-gene-corrected score gives
-   [[not yet run: a control-gene-corrected growth score comparison]] (Suppl.).
+   AddModuleScore, scanpy score_genes) used by PRESCIENT. **The reviewer's concern was well founded
+   and we report the comparison rather than assert robustness.** We implemented the control-gene
+   corrected alternative (`cctempo.growth.control_corrected_score`: expression-matched control bins,
+   as in scanpy `score_genes`) and compared it with the published scoring on the full Weinreb matrix
+   (130,887 cells x 25,289 genes; three independent draws of control genes,
+   `scripts/15_growth_control.py`, Supplementary Table S-G):
+
+   | quantity | Pearson r between the two scorings |
+   |---|---|
+   | birth (cell-cycle) score, raw | 0.907 |
+   | birth (cell-cycle) score, after kNN smoothing | 0.903 |
+   | death (apoptosis) score, raw | 0.616 |
+   | death (apoptosis) score, after kNN smoothing | 0.481 |
+   | net growth rate (birth - death) | 0.850 |
+
+   The two constructions agree closely on proliferation but **not** on apoptosis, and the net growth
+   rate therefore differs more than we had assumed (mean absolute difference 0.192 on a range of
+   -1.39 to 1.23; the per-cell Sinkhorn weights move by an L1 distance of 0.176). We attribute the
+   difference to the apoptosis set being lower-expressed and spread more widely across expression
+   bins than the cell-cycle set, which is exactly the regime where control correction bites. We make
+   no claim that the choice is immaterial; §"Limitations" now states that the growth rates are
+   estimated a priori and that the apoptosis component in particular is sensitive to how the module
+   score is constructed.
 5. *Eq. (11).* Corrected: s^(n+1) = (1−a)s^(0) + aAs^(n), with A the row-normalised kNN adjacency. It
    converges geometrically to (1−a)(I−aA)^(−1)s^(0) because the spectral radius of aA is a < 1. We added
    this statement.

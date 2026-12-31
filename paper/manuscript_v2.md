@@ -338,7 +338,13 @@ motivates this work actually occurs. Ligand mRNA is a poor proxy for secreted, p
 Perturbations act in a PCA subspace, which limits the resolution of single-gene manipulations. Birth and
 death rates are estimated in advance from marker-gene scores rather than learned jointly, as CytoBridge
 and TIGON do; learning them would require a second network and a new objective, and we do not expect it to
-change the identifiability conclusion. Several comparisons rest on two seeds and should be treated as
+change the identifiability conclusion. That estimate is not as stable as we first assumed: replacing the
+mean z-score with the control-gene-corrected module score of Seurat and scanpy leaves the cell-cycle
+component almost unchanged (r = 0.90) but moves the apoptosis component substantially (r = 0.48), so the
+net growth rate agrees only at r = 0.85. The apoptosis genes are lower-expressed and spread more widely
+across expression bins, which is where control correction matters most. We report the comparison rather
+than claim the choice is immaterial, and a model retrained on the corrected rates would be needed to show
+that the fate results themselves are unaffected. Several comparisons rest on two seeds and should be treated as
 provisional.
 
 Finally, our absolute scores are not comparable with published ones, and we want to be explicit about why.
