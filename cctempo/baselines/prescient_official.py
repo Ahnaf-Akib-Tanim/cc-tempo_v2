@@ -47,10 +47,20 @@ class OfficialPrescient(nn.Module):
 
     @classmethod
     def load(cls, run_dir, device="cpu", sigma=0.5):
+        """Load the last training epoch, falling back to train.best.pt.
+
+        Which checkpoint is used must not depend on what happens to be on disk, because a resumed
+        Kaggle version may carry only a subset. Prefer the highest `train.epoch_*.pt`, which is the
+        final epoch the paper reports; otherwise use `train.best.pt`.
+        """
         from prescient.train.model import AutoGenerator
         cfg = SimpleNamespace(**torch.load(os.path.join(run_dir, "config.pt"), weights_only=False))
         net = AutoGenerator(cfg)
-        ck = sorted(glob.glob(os.path.join(run_dir, "train.*.pt")))[-1]
+        epochs = sorted(glob.glob(os.path.join(run_dir, "train.epoch_*.pt")))
+        ck = epochs[-1] if epochs else os.path.join(run_dir, "train.best.pt")
+        if not os.path.exists(ck):
+            raise FileNotFoundError(f"no PRESCIENT checkpoint in {run_dir}")
+        print(f"[prescient-official] checkpoint {os.path.basename(ck)}")
         net.load_state_dict(torch.load(ck, map_location=device, weights_only=False)["model_state_dict"])
         return cls(net.to(device), sigma)
 
@@ -60,4 +70,11 @@ class OfficialPrescient(nn.Module):
         return v.detach(), None
 
     def step(self, x, y, field, dt, z, create_graph=False):
-        return self.net._step(x, dt=dt, z=z * self.sigma).detach(), y
+        # PRESCIENT's _drift takes autograd.grad of the potential, so it needs a graph even at
+        # evaluation time. mc_fate_counts is decorated with torch.no_grad, under which that call
+        # raises "element 0 of tensors does not require grad"; re-enable grad for the step and
+        # detach the result, exactly as `drift` above does.
+        with torch.enable_grad():
+            xg = x.detach().requires_grad_(True)
+            out = self.net._step(xg, dt=dt, z=z * self.sigma)
+        return out.detach(), y

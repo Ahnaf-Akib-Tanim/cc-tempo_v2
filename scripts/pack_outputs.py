@@ -22,7 +22,11 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
             path = os.path.join(base, f)
             ext = os.path.splitext(f)[1]
             big = os.path.getsize(path) > 50e6
-            if (ext in keep_ext and not big) or (args.with_models and f == "model_best.pt"):
+            # PRESCIENT's own checkpoints are train.*.pt plus config.pt, not model_best.pt; without
+            # them a resumed version retrains from scratch (about 38 min a seed on a T4).
+            is_model = f == "model_best.pt" or f == "config.pt" or (
+                f.startswith("train.") and f.endswith(".pt"))
+            if (ext in keep_ext and not big) or (args.with_models and is_model and not big):
                 z.write(path, os.path.relpath(path, args.root))
                 n += 1
             elif f in ("liana_table.csv.gz",) or f.startswith("lr_") and f.endswith(".json"):
