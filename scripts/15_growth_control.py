@@ -132,9 +132,19 @@ def main():
     print(f"[result] mean Sinkhorn weight L1 distance = {wl1:.4f}")
     print(f"[saved] {path}")
     print()
+    # These thresholds are a judgement call, not a standard: r > 0.95 means the two scores rank and
+    # scale cells almost identically, and L1 < 0.05 means under 2.5% of the Sinkhorn mass moves
+    # between cells (L1 between two probability vectors runs from 0 to 2). They are stated here so a
+    # reader can apply their own.
+    print(f"[verdict] thresholds used: growth r > 0.95 (got {r:.4f}) and "
+          f"Sinkhorn weight L1 < 0.05 (got {wl1:.4f}).")
     if r > 0.95 and wl1 < 0.05:
-        print("[verdict] The two scorings agree closely. The published results do not depend on the "
-              "choice, and retraining with the scanpy score is not warranted.")
+        print("[verdict] The two scorings agree closely on both. The published results do not depend "
+              "on the choice, and retraining with the scanpy score is not warranted.")
+    elif r > 0.95:
+        print("[verdict] The scores agree in shape (r is high) but the Sinkhorn weights shift more "
+              "than the threshold allows. Whether that matters depends on how sensitive the loss is "
+              "to those weights; a single retrained seed would settle it more cheaply than a grid.")
     else:
         print("[verdict] The two scorings DIFFER materially. Retraining with scoring='scanpy' is "
               "needed before claiming the choice does not matter.")

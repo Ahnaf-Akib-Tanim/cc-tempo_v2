@@ -187,6 +187,13 @@ def stage(st):
             run(f"{py} scripts/08_baselines.py --config weinreb.yaml {R} --methods wot cfm")
             run(f"{py} scripts/09_interpret.py --config weinreb.yaml {R} --run v2_meanfield_s0")
             run(f"{py} scripts/13_early_progenitors.py --config weinreb.yaml {R}")
+    elif st == "PO":   # TODO 6.2: the official PRESCIENT package, scored by our evaluator
+        if need("work/weinreb/data.pt", WEINREB_HINT):
+            # pykeops is deliberately not installed: geomloss falls back to its tensorized backend,
+            # and pykeops needs a C++ toolchain. --no-deps keeps pip off the old pinned versions.
+            run(f"{py} -m pip install -q --no-deps prescient")
+            run(f'{py} -m pip install -q "geomloss==0.2.3" annoy pyreadr tqdm')
+            run(f"{py} scripts/16_prescient_official.py --config weinreb.yaml {R}")
     elif st == "GC":   # Reviewer 2 Q4: control-gene-corrected growth score vs the published mean z-score
         if need("work/weinreb/weinreb_log.h5ad",
                 "Attach the version that ran stage A (the growth check reads the preprocessed h5ad)."):
@@ -248,10 +255,10 @@ def stage(st):
 
 
 STAGES = [x.strip().upper() for x in args.stage.split("+") if x.strip()]
-bad = [x for x in STAGES if x not in ("A", "B", "C", "D", "E", "EP", "GC", "WD", "W2", "W3", "F1", "F2", "G0", "G1", "G2", "B0")]
+bad = [x for x in STAGES if x not in ("A", "B", "C", "D", "E", "EP", "GC", "PO", "WD", "W2", "W3", "F1", "F2", "G0", "G1", "G2", "B0")]
 if bad:
-    sys.exit(f"unknown stage(s) {bad}; valid: A B B0 C D E EP GC WD W2 W3 F1 F2 G0 G1 G2")
-GPU_STAGES = {"B", "C", "D", "E", "WD", "W2", "W3", "F2", "G2"}
+    sys.exit(f"unknown stage(s) {bad}; valid: A B B0 C D E EP GC PO WD W2 W3 F1 F2 G0 G1 G2")
+GPU_STAGES = {"B", "C", "D", "E", "PO", "WD", "W2", "W3", "F2", "G2"}
 
 
 def pack():

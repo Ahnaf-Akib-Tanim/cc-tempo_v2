@@ -17,11 +17,21 @@ from torch import nn
 
 
 def export_prescient(data, path):
+    """Write a PRESCIENT-format data.pt.
+
+    `y` must be a sorted list of *integer* time indices, not the real times. PRESCIENT's
+    `train_model.train_init` does `y_start = y[config.start_t]` with `config.start_t = y[0]`, so it
+    indexes the list with its own first element; real times such as 2.0 raise TypeError there. Its
+    own `process_data` writes `y = sorted(unique(tps.astype(int)))`, which we match. The real times
+    are kept in `times` for reference only.
+    """
     xp = [x.numpy() for x in data["x"]]
+    y = list(range(len(data["times"])))
     torch.save({"xp": [torch.from_numpy(x) for x in xp], "x": [torch.from_numpy(x) for x in xp],
-                "xu": [torch.zeros(x.shape[0], 2) for x in xp], "y": [float(t) for t in data["times"]],
+                "xu": [torch.zeros(x.shape[0], 2) for x in xp], "y": y,
                 "w": [g.numpy() for g in data["growth"]], "celltype": np.concatenate(data["celltype"]),
-                "genes": data["genes"], "tps": np.concatenate([[t] * len(x) for t, x in zip(data["times"], xp)])}, path)
+                "genes": data["genes"], "times": [float(t) for t in data["times"]],
+                "tps": np.concatenate([[i] * len(x) for i, x in enumerate(xp)])}, path)
 
 
 class OfficialPrescient(nn.Module):
